@@ -7,7 +7,7 @@ import { useUser } from "@/lib/auth";
 function pickAvatar(source: unknown) {
   if (!source || typeof source !== "object") return "";
   const m = source as Record<string, unknown>;
-  const v = m.avatar_url ?? m.picture;
+  const v = m["avatar_url"] ?? m["picture"];
   return typeof v === "string" && v.startsWith("http") ? v : "";
 }
 
@@ -20,7 +20,8 @@ function avatarUrl(user: User) {
 }
 
 function initialsOf(user: User) {
-  const name = (user.user_metadata?.name as string) || (user.user_metadata?.full_name as string) || "";
+  const md = user.user_metadata as Record<string, unknown> | undefined;
+  const name = ((md?.["name"] ?? md?.["full_name"]) as string) || "";
   const source = name.trim() || user.email || "";
   const letters = source.replace(/@.*$/, "").match(/[a-z0-9]/gi)?.slice(0, 2).join("") ?? "";
   return letters.toUpperCase() || "?";
