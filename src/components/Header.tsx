@@ -4,10 +4,19 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
 
-function avatarUrl(user: User) {
-  const m = (user.user_metadata ?? {}) as Record<string, unknown>;
+function pickAvatar(source: unknown) {
+  if (!source || typeof source !== "object") return "";
+  const m = source as Record<string, unknown>;
   const v = m.avatar_url ?? m.picture;
   return typeof v === "string" && v.startsWith("http") ? v : "";
+}
+
+function avatarUrl(user: User) {
+  return (
+    pickAvatar(user.user_metadata) ||
+    (user.identities ?? []).map((i) => pickAvatar(i.identity_data)).find(Boolean) ||
+    ""
+  );
 }
 
 function initialsOf(user: User) {
