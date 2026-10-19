@@ -14,7 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      snippets: {
+        Row: {
+          author_name: string
+          category: string
+          code: string
+          created_at: string
+          description: string
+          id: string
+          language: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          author_name?: string
+          category: string
+          code: string
+          created_at?: string
+          description?: string
+          id?: string
+          language?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          author_name?: string
+          category?: string
+          code?: string
+          created_at?: string
+          description?: string
+          id?: string
+          language?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
