@@ -44,9 +44,9 @@ function Index() {
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
         <h1 className="logo mt-6 text-center">codex</h1>
-        <label className="box mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-3">
-          <span>search code:</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} className="flex-1 bg-transparent outline-none" aria-label="search code" />
+        <label className="box mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5">
+          <span className="shrink-0 whitespace-nowrap">search code:</span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="search code" />
         </label>
         <div className="mt-8 grid grid-cols-3 gap-6 sm:gap-16">
           {CATEGORIES.map((c) => (
