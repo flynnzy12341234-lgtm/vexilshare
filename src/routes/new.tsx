@@ -36,7 +36,7 @@ function NewPage() {
     e.preventDefault();
     if (!user) return;
     setBusy(true);
-    const author = (user.user_metadata?.name as string) || (user.user_metadata?.full_name as string) || user.email?.split("@")[0] || "member";
+    const author = (user.user_metadata?.["name"] as string) || (user.user_metadata?.["full_name"] as string) || user.email?.split("@")[0] || "member";
     const { data, error } = await supabase.from("snippets").insert({ ...f, user_id: user.id, author_name: author }).select("id").single();
     setBusy(false);
     if (error) return setErr(error.message);
