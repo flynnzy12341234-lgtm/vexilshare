@@ -1,6 +1,46 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
+
+function avatarUrl(user: User) {
+  const m = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const v = m.avatar_url ?? m.picture;
+  return typeof v === "string" && v.startsWith("http") ? v : "";
+}
+
+function initialsOf(user: User) {
+  const name = (user.user_metadata?.name as string) || (user.user_metadata?.full_name as string) || "";
+  const source = name.trim() || user.email || "";
+  const letters = source.replace(/@.*$/, "").match(/[a-z0-9]/gi)?.slice(0, 2).join("") ?? "";
+  return letters.toUpperCase() || "?";
+}
+
+function ProfileBadge({ user }: { user: User }) {
+  const [broken, setBroken] = useState(false);
+  const src = avatarUrl(user);
+  return (
+    <div className="flex min-w-0 shrink-0 flex-col items-center gap-1">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-foreground bg-muted">
+        {src && !broken ? (
+          <img
+            src={src}
+            alt={`${user.email} profile picture`}
+            referrerPolicy="no-referrer"
+            onError={() => setBroken(true)}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <span className="text-[11px] font-semibold text-foreground">{initialsOf(user)}</span>
+        )}
+      </span>
+      <span className="max-w-24 truncate text-[10px] leading-none text-muted-foreground" title={user.email ?? ""}>
+        {user.email}
+      </span>
+    </div>
+  );
+}
 
 export function Header() {
   const { user } = useUser();
@@ -19,6 +59,7 @@ export function Header() {
           >
             sign out
           </button>
+          <ProfileBadge user={user} />
         </>
       ) : (
         <Link to="/auth" className="btn-box">sign in</Link>
