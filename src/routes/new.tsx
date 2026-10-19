@@ -47,7 +47,8 @@ function NewPage() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-3xl px-6 pb-20">
-        <h1 className="logo mt-4 text-[3.5rem]">share code</h1>
+        <Link to="/" aria-label="Exit" className="mt-4 inline-flex h-10 w-10 items-center justify-center border border-foreground text-xl hover:bg-foreground hover:text-background">←</Link>
+        <h1 className="logo mt-2 text-[3.5rem]">share code</h1>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <input required placeholder="title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className="field" />
           <input placeholder="short description" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="field" />
