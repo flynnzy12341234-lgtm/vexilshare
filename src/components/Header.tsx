@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
+import { useTheme } from "@/lib/useTheme";
 
 function pickAvatar(source: unknown) {
   if (!source || typeof source !== "object") return "";
@@ -55,22 +56,7 @@ function ProfileBadge({ user }: { user: User }) {
 export function Header() {
   const { user } = useUser();
   const navigate = useNavigate();
-  const [dark, setDark] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const saved =
-      (localStorage.getItem("vexil-theme") ?? localStorage.getItem("codex-theme")) === "dark";
-    document.documentElement.classList.toggle("dark", saved);
-    setDark(saved);
-  }, []);
-
-  const toggleTheme = () => {
-    if (dark === null) return;
-    const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("vexil-theme", next ? "dark" : "light");
-    setDark(next);
-  };
+  const { dark, toggleTheme } = useTheme();
 
   return (
     <nav className="mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 pt-6 text-sm">
