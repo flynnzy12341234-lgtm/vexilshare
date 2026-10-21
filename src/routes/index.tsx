@@ -7,9 +7,9 @@ import { Header } from "@/components/Header";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "codex — create and share code" },
+      { title: "vexil — create and share code" },
       { name: "description", content: "A community where members create and share websites, games and tools code." },
-      { property: "og:title", content: "codex — create and share code" },
+      { property: "og:title", content: "vexil — create and share code" },
       { property: "og:description", content: "Browse and share code for websites, games and tools." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -43,7 +43,7 @@ function Index() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
-        <h1 className="logo mt-6 text-center">codex</h1>
+        <h1 className="logo mt-6 text-center">vexil</h1>
         <label className="box mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5">
           <span className="shrink-0 whitespace-nowrap">search code:</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="search code" />

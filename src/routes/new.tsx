@@ -7,10 +7,10 @@ import { Header } from "@/components/Header";
 export const Route = createFileRoute("/new")({
   head: () => ({
     meta: [
-      { title: "Share code — codex" },
-      { name: "description", content: "Post a new code snippet to codex." },
-      { property: "og:title", content: "Share code — codex" },
-      { property: "og:description", content: "Post a new code snippet to codex." },
+      { title: "Share code — vexil" },
+      { name: "description", content: "Post a new code snippet to vexil." },
+      { property: "og:title", content: "Share code — vexil" },
+      { property: "og:description", content: "Post a new code snippet to vexil." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
