@@ -2,13 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useUser } from "@/lib/auth";
 import { getThemePreference, saveThemePreference } from "@/lib/settings.functions";
-
-const KEY = "vexil-theme";
-const LEGACY_KEY = "codex-theme";
+import {
+  THEME_KEY,
+  readStoredTheme,
+  resolveTheme,
+  shouldStoreTheme,
+} from "@/lib/theme-preference";
 
 function applyTheme(dark: boolean) {
   document.documentElement.classList.toggle("dark", dark);
-  localStorage.setItem(KEY, dark ? "dark" : "light");
+  localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
 }
 
 // Dark mode follows the signed-in member across devices. Visitors who aren't
@@ -23,8 +26,7 @@ export function useTheme() {
   const syncedFor = useRef<string | null>(null);
 
   useEffect(() => {
-    const saved =
-      (localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY)) === "dark";
+    const saved = readStoredTheme();
     document.documentElement.classList.toggle("dark", saved);
     latest.current = saved;
     setDark(saved);
@@ -42,14 +44,17 @@ export function useTheme() {
     const before = latest.current;
     load()
       .then(({ darkMode }) => {
+        // A toggle made while the fetch was in flight is the newer choice.
         const toggledDuringSync = latest.current !== before;
         const next = toggledDuringSync
           ? (latest.current as boolean)
-          : (darkMode ?? (before ?? false));
+          : resolveTheme(darkMode, before ?? false);
         applyTheme(next);
         latest.current = next;
         setDark(next);
-        if (next !== darkMode) void save({ data: { darkMode: next } }).catch(() => {});
+        if (shouldStoreTheme(darkMode, next)) {
+          void save({ data: { darkMode: next } }).catch(() => {});
+        }
       })
       .catch(() => {
         syncedFor.current = null;
