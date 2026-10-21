@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
@@ -55,8 +55,27 @@ function ProfileBadge({ user }: { user: User }) {
 export function Header() {
   const { user } = useUser();
   const navigate = useNavigate();
+  const [dark, setDark] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("codex-theme") === "dark";
+    document.documentElement.classList.toggle("dark", saved);
+    setDark(saved);
+  }, []);
+
+  const toggleTheme = () => {
+    if (dark === null) return;
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("codex-theme", next ? "dark" : "light");
+    setDark(next);
+  };
+
   return (
     <nav className="mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 pt-6 text-sm">
+      <button className="btn-ghost" onClick={toggleTheme}>
+        {dark ? "light mode" : "dark mode"}
+      </button>
       {user ? (
         <>
           <Link to="/new" className="btn-box">+ share code</Link>
