@@ -8,10 +8,10 @@ import type { Tables } from "@/integrations/supabase/types";
 export const Route = createFileRoute("/snippet/$id")({
   head: () => ({
     meta: [
-      { title: "Code snippet — codex" },
-      { name: "description", content: "View and copy shared code on codex." },
-      { property: "og:title", content: "Code snippet — codex" },
-      { property: "og:description", content: "View and copy shared code on codex." },
+      { title: "Code snippet — vexil" },
+      { name: "description", content: "View and copy shared code on vexil." },
+      { property: "og:title", content: "Code snippet — vexil" },
+      { property: "og:description", content: "View and copy shared code on vexil." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -34,7 +34,7 @@ function SnippetPage() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-4xl px-6 pb-20">
-        <Link to="/" className="logo text-[3rem]">codex</Link>
+        <Link to="/" className="logo text-[3rem]">vexil</Link>
         {s === undefined && <p className="mt-8">loading…</p>}
         {s === null && <p className="mt-8">This code doesn't exist.</p>}
         {s && (

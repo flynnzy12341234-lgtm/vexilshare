@@ -6,10 +6,10 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — codex" },
-      { name: "description", content: "Sign in or join codex to share your code." },
-      { property: "og:title", content: "Sign in — codex" },
-      { property: "og:description", content: "Join codex to share your code." },
+      { title: "Sign in — vexil" },
+      { name: "description", content: "Sign in or join vexil to share your code." },
+      { property: "og:title", content: "Sign in — vexil" },
+      { property: "og:description", content: "Join vexil to share your code." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -51,7 +51,7 @@ function AuthPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6">
-      <Link to="/" className="logo text-[4rem]">codex</Link>
+      <Link to="/" className="logo text-[4rem]">vexil</Link>
       <form onSubmit={submit} className="box mt-6 w-full max-w-sm space-y-3 p-6">
         {mode === "up" && <input required placeholder="username" value={name} onChange={(e) => setName(e.target.value)} className="field" />}
         <input required type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" />

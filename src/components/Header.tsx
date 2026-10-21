@@ -58,7 +58,8 @@ export function Header() {
   const [dark, setDark] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("codex-theme") === "dark";
+    const saved =
+      (localStorage.getItem("vexil-theme") ?? localStorage.getItem("codex-theme")) === "dark";
     document.documentElement.classList.toggle("dark", saved);
     setDark(saved);
   }, []);
@@ -67,7 +68,7 @@ export function Header() {
     if (dark === null) return;
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("codex-theme", next ? "dark" : "light");
+    localStorage.setItem("vexil-theme", next ? "dark" : "light");
     setDark(next);
   };
 
