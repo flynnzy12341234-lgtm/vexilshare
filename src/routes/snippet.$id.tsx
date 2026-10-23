@@ -46,6 +46,7 @@ function SnippetPage() {
               <button className="btn-box" onClick={() => { navigator.clipboard.writeText(s.code); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
                 {copied ? "copied!" : "copy code"}
               </button>
+              <Link to="/run/$id" params={{ id: s.id }} className="btn-ghost">test code</Link>
               <button className="btn-ghost" onClick={() => navigator.clipboard.writeText(window.location.href)}>copy link</button>
               {user?.id === s.user_id && (
                 <button className="btn-ghost" onClick={async () => { await supabase.from("snippets").delete().eq("id", s.id); navigate({ to: "/" }); }}>delete</button>
