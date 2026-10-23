@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as NewRouteImport } from './routes/new'
+import { Route as RunIdRouteImport } from './routes/run.$id'
 import { Route as SnippetIdRouteImport } from './routes/snippet.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const NewRoute = NewRouteImport.update({
   path: '/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RunIdRoute = RunIdRouteImport.update({
+  id: '/run/$id',
+  path: '/run/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SnippetIdRoute = SnippetIdRouteImport.update({
   id: '/snippet/$id',
   path: '/snippet/$id',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/new': typeof NewRoute
+  '/run/$id': typeof RunIdRoute
   '/snippet/$id': typeof SnippetIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/new': typeof NewRoute
+  '/run/$id': typeof RunIdRoute
   '/snippet/$id': typeof SnippetIdRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/new': typeof NewRoute
+  '/run/$id': typeof RunIdRoute
   '/snippet/$id': typeof SnippetIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/new' | '/snippet/$id'
+  fullPaths: '/' | '/auth' | '/new' | '/run/$id' | '/snippet/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/new' | '/snippet/$id'
-  id: '__root__' | '/' | '/auth' | '/new' | '/snippet/$id'
+  to: '/' | '/auth' | '/new' | '/run/$id' | '/snippet/$id'
+  id: '__root__' | '/' | '/auth' | '/new' | '/run/$id' | '/snippet/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   NewRoute: typeof NewRoute
+  RunIdRoute: typeof RunIdRoute
   SnippetIdRoute: typeof SnippetIdRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/run/$id': {
+      id: '/run/$id'
+      path: '/run/$id'
+      fullPath: '/run/$id'
+      preLoaderRoute: typeof RunIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/snippet/$id': {
       id: '/snippet/$id'
       path: '/snippet/$id'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   NewRoute: NewRoute,
+  RunIdRoute: RunIdRoute,
   SnippetIdRoute: SnippetIdRoute,
 }
 export const routeTree = rootRouteImport
