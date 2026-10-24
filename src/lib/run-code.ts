@@ -1,5 +1,5 @@
 // Builds the page that runs a snippet inside a locked-down frame.
-// Web code (HTML/CSS/JS) can run in the browser; other languages cannot.
+// Web code runs here; other languages use the isolated remote executor.
 export type RunKind = "html" | "js" | "css" | "unsupported";
 
 // Source signatures take precedence over a mistaken language label.
@@ -14,7 +14,7 @@ export function detectRunKind(language: string, code: string): RunKind {
   const lang = language.trim().toLowerCase();
   if (detectUnsupportedLanguage(code)) return "unsupported";
   if (["html", "htm", "web", "website"].includes(lang)) return "html";
-  if (["javascript", "js", "jsx", "node", "typescript", "ts"].includes(lang)) {
+  if (["javascript", "js"].includes(lang)) {
     return /<\s*(html|body|div|canvas|script|!doctype)/i.test(code) ? "html" : "js";
   }
   if (lang === "css") return "css";

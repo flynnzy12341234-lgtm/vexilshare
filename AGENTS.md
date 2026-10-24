@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep snippet execution in an opaque-origin sandboxed iframe; detect unmistakable unsupported source-language signatures before trusting saved labels so non-browser code is never executed as JavaScript.
+- Non-browser snippets execute through Judge0's isolated public API via server functions, with discovered runtime choices and bounded input/resources; never execute untrusted snippets on the app server or assume all languages support graphical or interactive sessions.

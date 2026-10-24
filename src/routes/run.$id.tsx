@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import type { Tables } from "@/integrations/supabase/types";
 import { buildRunDocument, detectRunKind, detectUnsupportedLanguage } from "@/lib/run-code";
 import { Button } from "@/components/ui/button";
+import { RemoteCodeRunner } from "@/components/RemoteCodeRunner";
 
 export const Route = createFileRoute("/run/$id")({
   head: () => ({
@@ -44,13 +45,7 @@ function RunPage() {
             <span className="text-sm text-muted-foreground">{s.category} · {s.language} · by {s.author_name}</span>
             <h1 className="mt-1 text-3xl font-bold">{s.title}</h1>
             {kind === "unsupported" ? (
-              <p className="box mt-6 p-5">
-                {sourceLanguage === "Java" ? (
-                  <>This code is Java{ s.language.trim().toLowerCase() !== "java" ? `, although it was shared as ${s.language}` : "" }. Java needs a Java runtime and cannot run in this browser preview. The earlier script error came from trying to run it as JavaScript, not from checking whether your Java code is valid.</>
-                ) : (
-                  <>{s.language} code can't run in the browser yet. Testing works for websites, JavaScript, HTML and CSS.</>
-                )}
-              </p>
+              <RemoteCodeRunner key={s.id} code={s.code} language={sourceLanguage ?? s.language} />
             ) : kind ? (
               <>
                 <Button className="btn-box mt-4" onClick={() => setRunKey((k) => k + 1)}>run again</Button>
