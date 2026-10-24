@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import type { Tables } from "@/integrations/supabase/types";
-import { buildRunDocument, detectRunKind } from "@/lib/run-code";
+import { buildRunDocument, detectRunKind, detectUnsupportedLanguage } from "@/lib/run-code";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/run/$id")({
   head: () => ({
@@ -29,6 +30,7 @@ function RunPage() {
   }, [id]);
 
   const kind = s ? detectRunKind(s.language, s.code) : null;
+  const sourceLanguage = s ? detectUnsupportedLanguage(s.code) : null;
 
   return (
     <div className="min-h-screen">
@@ -43,20 +45,24 @@ function RunPage() {
             <h1 className="mt-1 text-3xl font-bold">{s.title}</h1>
             {kind === "unsupported" ? (
               <p className="box mt-6 p-5">
-                {s.language} code can't run in the browser yet. Testing works for websites, JavaScript, HTML and CSS.
+                {sourceLanguage === "Java" ? (
+                  <>This code is Java{ s.language.trim().toLowerCase() !== "java" ? `, although it was shared as ${s.language}` : "" }. Java needs a Java runtime and cannot run in this browser preview. The earlier script error came from trying to run it as JavaScript, not from checking whether your Java code is valid.</>
+                ) : (
+                  <>{s.language} code can't run in the browser yet. Testing works for websites, JavaScript, HTML and CSS.</>
+                )}
               </p>
-            ) : (
+            ) : kind ? (
               <>
-                <button className="btn-box mt-4" onClick={() => setRunKey((k) => k + 1)}>run again</button>
+                <Button className="btn-box mt-4" onClick={() => setRunKey((k) => k + 1)}>run again</Button>
                 <iframe
                   key={runKey}
                   title={`${s.title} running`}
                   sandbox="allow-scripts allow-modals allow-pointer-lock"
-                  srcDoc={buildRunDocument(kind!, s.code)}
+                  srcDoc={buildRunDocument(kind, s.code)}
                   className="box mt-4 h-[70vh] w-full bg-background"
                 />
               </>
-            )}
+            ) : null}
           </div>
         )}
       </main>
