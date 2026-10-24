@@ -5,3 +5,4 @@
 - [x] Improve dark mode colors for code cards, buttons, and hover states
 - [x] "test code" button visible to everyone; browser-supported code runs live, while unsupported languages are explained
 - [x] Correct the script error caused by Java code being treated as JavaScript
+- [ ] Add broad multi-language execution using a safe isolated execution service
