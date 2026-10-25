@@ -43,7 +43,7 @@ export async function generateBrowserCode(
   prompt: string,
   category: string,
 ): Promise<GeneratedCode> {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("AI is not configured correctly. Please try again later.");
 
   const runIdFetch = createRunIdFetch(request.headers.get(RUN_ID_HEADER)?.trim() || undefined);
