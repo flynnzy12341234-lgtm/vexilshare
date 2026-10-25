@@ -6,4 +6,4 @@
 - [x] "test code" button visible to everyone; browser-supported code runs live, while unsupported languages are explained
 - [x] Correct the script error caused by Java code being treated as JavaScript
 - [x] Add broad multi-language execution using a safe isolated execution service
-- [ ] Add an AI generator that only writes browser-runnable code (single-file HTML)
+- [x] Add an AI generator that only writes browser-runnable code (single-file HTML)
