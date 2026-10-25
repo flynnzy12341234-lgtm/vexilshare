@@ -11,3 +11,4 @@
 
 - Keep snippet execution in an opaque-origin sandboxed iframe; detect unmistakable unsupported source-language signatures before trusting saved labels so non-browser code is never executed as JavaScript.
 - Non-browser snippets execute through Judge0's isolated public API via server functions, with discovered runtime choices and bounded input/resources; never execute untrusted snippets on the app server or assume all languages support graphical or interactive sessions.
+- AI code generation lives in `src/lib/ai-code.server.ts` (server-only, Lovable AI Gateway) behind the signed-in `generateCode` server function; it must only emit one self-contained HTML file with inline CSS/JS and no external resources so output always runs in the sandboxed player.
