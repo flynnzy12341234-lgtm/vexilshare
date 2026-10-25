@@ -15,7 +15,7 @@
   },
   "overrides": {
     "rolldown": "1.2.1",
-    "@ai-sdk/provider": "4.0.33"
+    "@ai-sdk/provider": "4.0.31"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.101",
