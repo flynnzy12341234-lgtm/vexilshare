@@ -7,3 +7,4 @@
 - [x] Correct the script error caused by Java code being treated as JavaScript
 - [x] Add broad multi-language execution using a safe isolated execution service
 - [x] Add an AI generator that only writes browser-runnable code (single-file HTML)
+- [ ] Name the AI Bob and move it from Share Code to a page opened by a diamond beside the profile picture
