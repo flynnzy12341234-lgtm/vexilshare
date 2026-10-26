@@ -1,5 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { Diamond } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
@@ -75,7 +77,12 @@ export function Header() {
           >
             sign out
           </button>
-          <ProfileBadge user={user} />
+          <div className="flex shrink-0 items-start gap-2">
+            <Button asChild variant="ghost" size="icon" className="rounded-full text-foreground">
+              <Link to="/bob" aria-label="Open Bob" title="Bob"><Diamond aria-hidden="true" /></Link>
+            </Button>
+            <ProfileBadge user={user} />
+          </div>
         </>
       ) : (
         <Link to="/auth" className="btn-box">sign in</Link>
