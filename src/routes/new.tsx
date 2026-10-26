@@ -6,9 +6,8 @@ import { takeBobDraft } from "@/lib/bob-draft";
 import { Header } from "@/components/Header";
 
 export const Route = createFileRoute("/new")({
-  validateSearch: (search: Record<string, unknown>): { bob?: boolean } => ({
-    bob: search.bob === true || search.bob === "true" ? true : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { bob?: boolean } =>
+    search["bob"] === true || search["bob"] === "true" ? { bob: true } : {},
   head: () => ({
     meta: [
       { title: "Share code — vexil" },
