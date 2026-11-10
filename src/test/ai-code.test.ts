@@ -9,6 +9,13 @@ describe("ai code generator guardrails", () => {
     expect(prompt).toContain("never produce python, java, c++");
   });
 
+  it("demands finished, polished output with sound and working controls", () => {
+    const prompt = buildSystemPrompt().toLowerCase();
+    expect(prompt).toContain("web audio api");
+    expect(prompt).toContain("requestanimationframe");
+    expect(prompt).toContain("no placeholders");
+  });
+
   it("passes the member's request and category through to the model", () => {
     expect(buildUserPrompt("a snake game", "games")).toBe("Category: games\nRequest: a snake game");
   });
