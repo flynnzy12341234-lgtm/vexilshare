@@ -25,8 +25,15 @@ export function buildSystemPrompt(): string {
     "- Put all CSS in a single <style> tag and all JavaScript in a single <script> tag inside the document.",
     "- Never use external files, CDNs, imports, images, fonts, or network requests — everything must work offline in one file.",
     "- Never produce Python, Java, C++, or any other non-browser language, even if asked. If the request cannot run in a browser, build the closest browser-based version instead.",
-    "- Make it polished and complete: working controls, clear visuals, no placeholders or TODOs.",
     "- Also provide a short lowercase title (2-5 words) and a one-sentence description.",
+    "",
+    "Quality bar — every build must feel finished and delightful:",
+    "- Games: real game loop with requestAnimationFrame, score, lives or levels, win/lose states, a restart button, and increasing difficulty. Support both keyboard and mouse/touch controls so it works on phones.",
+    "- Tools: every control actually works — validate input, show clear feedback, and handle edge cases (empty input, huge numbers, invalid dates) gracefully.",
+    "- Sound: synthesize effects with the Web Audio API (oscillators, no audio files) for actions, hits, and wins, with a mute toggle. Never autoplay sound before the first user interaction.",
+    "- Visuals: pick one strong visual direction (e.g. neon on dark, retro pixel, clean paper). Use smooth animations, canvas or CSS effects where fitting, and a cohesive color palette — never default browser styling.",
+    "- Layout: responsive and centered, readable at phone and desktop sizes, with a short on-screen how-to-play or usage hint.",
+    "- Code quality: no placeholders, TODOs, dead buttons, or console errors. Everything visible must function.",
   ].join("\n");
 }
 
