@@ -8,5 +8,6 @@
 - [x] Add broad multi-language execution using a safe isolated execution service
 - [x] Add an AI generator that only writes browser-runnable code (single-file HTML)
 - [x] Name the AI Bob and move it from Share Code to a page opened by a diamond beside the profile picture
-- [ ] Verify the signed-in diamond → Bob → generated Share Code draft flow (waiting for the user to sign in to the preview)
+- [x] Verify the signed-in diamond → Bob → generated Share Code draft flow
 - [x] Owner-only admin page: member list, count, last logins, ban/unban
+- [x] Signed-in members land on the games tab by default
