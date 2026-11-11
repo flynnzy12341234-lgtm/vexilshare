@@ -6,6 +6,9 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
 import { useTheme } from "@/lib/useTheme";
+import { useEffect } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getIsAdmin } from "@/lib/admin.functions";
 
 function pickAvatar(source: unknown) {
   if (!source || typeof source !== "object") return "";
@@ -59,6 +62,12 @@ export function Header() {
   const { user } = useUser();
   const navigate = useNavigate();
   const { dark, toggleTheme } = useTheme();
+  const checkAdmin = useServerFn(getIsAdmin);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (!user) return setAdmin(false);
+    checkAdmin().then((r) => setAdmin(r.admin)).catch(() => setAdmin(false));
+  }, [user, checkAdmin]);
 
   return (
     <nav className="mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 pt-6 text-sm">
@@ -67,6 +76,7 @@ export function Header() {
       </button>
       {user ? (
         <>
+          {admin && <Link to="/admin" className="btn-ghost">admin</Link>}
           <Link to="/new" className="btn-box">+ share code</Link>
           <button
             className="btn-ghost"
