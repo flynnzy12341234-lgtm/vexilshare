@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { CATEGORIES, type Category } from "@/lib/auth";
+import { CATEGORIES, defaultCategory, type Category, useUser } from "@/lib/auth";
 import { Header } from "@/components/Header";
 
 export const Route = createFileRoute("/")({
@@ -21,10 +21,22 @@ export const Route = createFileRoute("/")({
 type Snippet = { id: string; title: string; description: string; category: string; language: string; author_name: string; code: string };
 
 function Index() {
+  const { user, ready } = useUser();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<Category | null>(null);
+  const [picked, setPicked] = useState(false);
   const [items, setItems] = useState<Snippet[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!ready || picked) return;
+    setCat(defaultCategory(Boolean(user)));
+  }, [ready, user, picked]);
+
+  function pickCategory(c: Category) {
+    setPicked(true);
+    setCat(cat === c ? null : c);
+  }
 
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -50,7 +62,7 @@ function Index() {
         </label>
         <div className="mt-8 grid grid-cols-3 gap-6 sm:gap-16">
           {CATEGORIES.map((c) => (
-            <button key={c} onClick={() => setCat(cat === c ? null : c)} className={`box py-4 transition ${cat === c ? "box-active" : "hover:-translate-y-0.5"}`}>
+            <button key={c} onClick={() => pickCategory(c)} className={`box py-4 transition ${cat === c ? "box-active" : "hover:-translate-y-0.5"}`}>
               {c}
             </button>
           ))}
