@@ -19,7 +19,5 @@ export function useUser() {
 export const CATEGORIES = ["websites", "games", "tools"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-// Signed-in members always land on the games tab; visitors see everything.
-export function defaultCategory(signedIn: boolean): Category | null {
-  return signedIn ? "games" : null;
-}
+// The home page always opens on the games tab — for visitors and members alike.
+export const DEFAULT_CATEGORY: Category = "games";

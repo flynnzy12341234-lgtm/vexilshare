@@ -10,4 +10,4 @@
 - [x] Name the AI Bob and move it from Share Code to a page opened by a diamond beside the profile picture
 - [x] Verify the signed-in diamond → Bob → generated Share Code draft flow
 - [x] Owner-only admin page: member list, count, last logins, ban/unban
-- [x] Signed-in members land on the games tab by default
+- [x] Home page always opens on the games filter (visitors and members)

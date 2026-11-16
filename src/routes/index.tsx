@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { CATEGORIES, defaultCategory, type Category, useUser } from "@/lib/auth";
+import { CATEGORIES, DEFAULT_CATEGORY, type Category } from "@/lib/auth";
 import { Header } from "@/components/Header";
 
 export const Route = createFileRoute("/")({
@@ -21,20 +21,12 @@ export const Route = createFileRoute("/")({
 type Snippet = { id: string; title: string; description: string; category: string; language: string; author_name: string; code: string };
 
 function Index() {
-  const { user, ready } = useUser();
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState<Category | null>(null);
-  const [picked, setPicked] = useState(false);
+  const [cat, setCat] = useState<Category | null>(DEFAULT_CATEGORY);
   const [items, setItems] = useState<Snippet[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!ready || picked) return;
-    setCat(defaultCategory(Boolean(user)));
-  }, [ready, user, picked]);
-
   function pickCategory(c: Category) {
-    setPicked(true);
     setCat(cat === c ? null : c);
   }
 
