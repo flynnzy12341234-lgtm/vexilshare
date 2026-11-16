@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { deleteSnippets, getIsAdmin, listMemberSnippets, listMembers, setBanned, type Member } from "@/lib/admin.functions";
+import { deleteMember, deleteSnippets, getIsAdmin, listMemberSnippets, listMembers, setBanned, type Member } from "@/lib/admin.functions";
 import { useUser } from "@/lib/auth";
 import { Header } from "@/components/Header";
 
@@ -61,7 +61,26 @@ function AdminPage() {
     await act(() => removeSnips({ data: { userId: m.id, snippetId: id } }));
     setSnips((s) => s.filter((x) => x.id !== id));
   }
-  const shown = members.filter((m) => m.email.toLowerCase().includes(q.toLowerCase()));
+  const removeMember = useServerFn(deleteMember);
+  const [sort, setSort] = useState<"joined" | "login" | "snippets">("joined");
+  async function erase(m: Member) {
+    if (prompt(`Type DELETE to permanently erase ${m.email} and all their code.`) !== "DELETE") return;
+    await act(() => removeMember({ data: { userId: m.id } }));
+  }
+  function exportCsv() {
+    const rows = [["email", "joined", "last login", "via", "snippets", "banned"], ...members.map((m) => [m.email, m.createdAt, m.lastSignIn ?? "", m.provider, String(m.snippets), String(m.banned)])];
+    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "vexil-members.csv";
+    a.click();
+  }
+  const week = Date.now() - 7 * 864e5;
+  const activeWeek = members.filter((m) => m.lastSignIn && new Date(m.lastSignIn).getTime() > week).length;
+  const newWeek = members.filter((m) => new Date(m.createdAt).getTime() > week).length;
+  const totalSnips = members.reduce((n, m) => n + m.snippets, 0);
+  const key = (m: Member) => sort === "snippets" ? m.snippets : new Date((sort === "login" ? m.lastSignIn : m.createdAt) ?? 0).getTime();
+  const shown = members.filter((m) => m.email.toLowerCase().includes(q.toLowerCase())).sort((a, b) => key(b) - key(a));
 
   const load = useCallback(async () => {
     const r = await fetchMembers();
@@ -102,14 +121,24 @@ function AdminPage() {
         )}
         {state === "ok" && (
           <>
-            <div className="mt-4 flex gap-4">
+            <div className="mt-4 flex flex-wrap gap-4">
               <div className="box p-4"><div className="text-3xl font-bold">{members.length}</div><div className="text-sm text-muted-foreground">members</div></div>
               <div className="box p-4"><div className="text-3xl font-bold">{members.filter((m) => m.banned).length}</div><div className="text-sm text-muted-foreground">banned</div></div>
+              <div className="box p-4"><div className="text-3xl font-bold">{activeWeek}</div><div className="text-sm text-muted-foreground">active this week</div></div>
+              <div className="box p-4"><div className="text-3xl font-bold">{newWeek}</div><div className="text-sm text-muted-foreground">new this week</div></div>
+              <div className="box p-4"><div className="text-3xl font-bold">{totalSnips}</div><div className="text-sm text-muted-foreground">snippets</div></div>
             </div>
             <label className="box mt-4 flex items-center gap-2 px-4 py-2.5">
               <span className="shrink-0">find member:</span>
               <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="find member" />
             </label>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <span>sort by:</span>
+              {(["joined", "login", "snippets"] as const).map((k) => (
+                <button key={k} className={sort === k ? "btn-box" : "btn-ghost"} onClick={() => setSort(k)}>{k}</button>
+              ))}
+              <button className="btn-ghost ml-auto" onClick={exportCsv}>download member list</button>
+            </div>
             {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
             <div className="box mt-6 overflow-x-auto">
               <table className="w-full text-sm">
@@ -133,6 +162,7 @@ function AdminPage() {
                         {m.id !== user?.id && (
                           <button className="btn-ghost" onClick={() => toggle(m)}>{m.banned ? "unban" : "ban"}</button>
                         )}
+                        {m.id !== user?.id && <button className="btn-ghost text-destructive" onClick={() => erase(m)}>erase</button>}
                       </td>
                     </tr>
                     {open === m.id && (
