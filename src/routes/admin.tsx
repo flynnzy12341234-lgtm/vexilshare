@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useState } from "react";
-import { getIsAdmin, listMembers, setBanned, type Member } from "@/lib/admin.functions";
+import { Fragment, useCallback, useEffect, useState } from "react";
+import { deleteSnippets, getIsAdmin, listMemberSnippets, listMembers, setBanned, type Member } from "@/lib/admin.functions";
 import { useUser } from "@/lib/auth";
 import { Header } from "@/components/Header";
 
@@ -30,6 +30,38 @@ function AdminPage() {
   const [state, setState] = useState<"loading" | "denied" | "ok">("loading");
   const [members, setMembers] = useState<Member[]>([]);
   const [msg, setMsg] = useState("");
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const [snips, setSnips] = useState<{ id: string; title: string; category: string }[]>([]);
+  const fetchSnips = useServerFn(listMemberSnippets);
+  const removeSnips = useServerFn(deleteSnippets);
+
+  async function act(fn: () => Promise<unknown>) {
+    setMsg("");
+    try { await fn(); await load(); } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); }
+  }
+  async function inspect(m: Member) {
+    if (open === m.id) return setOpen(null);
+    setOpen(m.id);
+    setSnips([]);
+    const r = await fetchSnips({ data: { userId: m.id } });
+    setSnips(r.snippets);
+  }
+  async function timeout(m: Member, hours: number, label: string) {
+    if (!confirm(`Put ${m.email} in timeout for ${label}?`)) return;
+    await act(() => ban({ data: { userId: m.id, banned: true, hours } }));
+  }
+  async function nuke(m: Member) {
+    if (!confirm(`Delete ALL ${m.snippets} snippets by ${m.email}? This can't be undone.`)) return;
+    await act(() => removeSnips({ data: { userId: m.id } }));
+    if (open === m.id) setSnips([]);
+  }
+  async function zap(m: Member, id: string) {
+    if (!confirm("Delete this snippet?")) return;
+    await act(() => removeSnips({ data: { userId: m.id, snippetId: id } }));
+    setSnips((s) => s.filter((x) => x.id !== id));
+  }
+  const shown = members.filter((m) => m.email.toLowerCase().includes(q.toLowerCase()));
 
   const load = useCallback(async () => {
     const r = await fetchMembers();
@@ -74,6 +106,10 @@ function AdminPage() {
               <div className="box p-4"><div className="text-3xl font-bold">{members.length}</div><div className="text-sm text-muted-foreground">members</div></div>
               <div className="box p-4"><div className="text-3xl font-bold">{members.filter((m) => m.banned).length}</div><div className="text-sm text-muted-foreground">banned</div></div>
             </div>
+            <label className="box mt-4 flex items-center gap-2 px-4 py-2.5">
+              <span className="shrink-0">find member:</span>
+              <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="find member" />
+            </label>
             {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
             <div className="box mt-6 overflow-x-auto">
               <table className="w-full text-sm">
@@ -81,20 +117,36 @@ function AdminPage() {
                   <th className="p-3">email</th><th className="p-3">joined</th><th className="p-3">last login</th><th className="p-3">via</th><th className="p-3">snippets</th><th className="p-3"></th>
                 </tr></thead>
                 <tbody>
-                  {members.map((m) => (
-                    <tr key={m.id} className="border-b border-border last:border-0">
-                      <td className="p-3">{m.email}{m.banned && <span className="ml-2 text-xs text-destructive">banned</span>}</td>
+                  {shown.map((m) => (<Fragment key={m.id}>
+                    <tr className="border-b border-border last:border-0">
+                      <td className="p-3">{m.email}{m.banned && <span className="ml-2 text-xs text-destructive">{m.bannedUntil && new Date(m.bannedUntil).getFullYear() < 2100 ? `timeout until ${fmt(m.bannedUntil)}` : "banned"}</span>}</td>
                       <td className="p-3 text-muted-foreground">{fmt(m.createdAt)}</td>
                       <td className="p-3 text-muted-foreground">{fmt(m.lastSignIn)}</td>
                       <td className="p-3 text-muted-foreground">{m.provider}</td>
-                      <td className="p-3">{m.snippets}</td>
-                      <td className="p-3 text-right">
+                      <td className="p-3"><button className="underline" onClick={() => inspect(m)}>{m.snippets}</button></td>
+                      <td className="p-3 text-right whitespace-nowrap">
+                        {m.snippets > 0 && <button className="btn-ghost" onClick={() => nuke(m)}>wipe code</button>}
+                        {m.id !== user?.id && !m.banned && (<>
+                          <button className="btn-ghost" onClick={() => timeout(m, 24, "1 day")}>1d</button>
+                          <button className="btn-ghost" onClick={() => timeout(m, 168, "7 days")}>7d</button>
+                        </>)}
                         {m.id !== user?.id && (
                           <button className="btn-ghost" onClick={() => toggle(m)}>{m.banned ? "unban" : "ban"}</button>
                         )}
                       </td>
                     </tr>
-                  ))}
+                    {open === m.id && (
+                      <tr className="border-b border-border bg-muted"><td colSpan={6} className="p-3">
+                        {snips.length === 0 ? <span className="text-muted-foreground">no snippets</span> : (
+                          <ul className="space-y-1">{snips.map((s) => (
+                            <li key={s.id} className="flex items-center justify-between gap-3">
+                              <Link to="/snippet/$id" params={{ id: s.id }} className="underline">{s.title}</Link>
+                              <span className="flex items-center gap-2 text-xs text-muted-foreground">{s.category}
+                                <button className="btn-ghost" onClick={() => zap(m, s.id)}>delete</button></span>
+                            </li>))}</ul>)}
+                      </td></tr>
+                    )}
+                  </Fragment>))}
                 </tbody>
               </table>
             </div>
