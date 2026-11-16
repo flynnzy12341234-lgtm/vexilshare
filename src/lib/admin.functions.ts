@@ -19,6 +19,7 @@ export type Member = {
   lastSignIn: string | null;
   provider: string;
   banned: boolean;
+  bannedUntil: string | null;
   snippets: number;
 };
 
@@ -40,6 +41,7 @@ export const listMembers = createServerFn({ method: "POST" })
           lastSignIn: u.last_sign_in_at ?? null,
           provider: String(u.app_metadata?.["provider"] ?? "email"),
           banned: !!until && new Date(until) > new Date(),
+          bannedUntil: until && new Date(until) > new Date() ? until : null,
           snippets: 0,
         });
       }
@@ -54,8 +56,9 @@ export const listMembers = createServerFn({ method: "POST" })
 
 export const setBanned = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { userId: string; banned: boolean }) => {
+  .inputValidator((d: { userId: string; banned: boolean; hours?: number }) => {
     if (typeof d?.userId !== "string" || typeof d?.banned !== "boolean") throw new Error("Bad input");
+    if (d.hours !== undefined && (!Number.isInteger(d.hours) || d.hours < 1 || d.hours > 876000)) throw new Error("Bad duration");
     return d;
   })
   .handler(async ({ data, context }) => {
@@ -65,8 +68,42 @@ export const setBanned = createServerFn({ method: "POST" })
     const { data: target } = await supabaseAdmin.from("user_roles").select("role").eq("user_id", data.userId).eq("role", "admin");
     if (target?.length) throw new Error("Admins can't be banned");
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
-      ban_duration: data.banned ? "876000h" : "none",
+      ban_duration: data.banned ? `${data.hours ?? 876000}h` : "none",
     });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+async function requireAdmin(context: unknown) {
+  if (!(await isAdmin(context as Ctx))) throw new Error("Forbidden");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+export const listMemberSnippets = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string }) => {
+    if (typeof d?.userId !== "string") throw new Error("Bad input");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const admin = await requireAdmin(context);
+    const { data: rows, error } = await admin.from("snippets").select("id,title,category,created_at").eq("user_id", data.userId).order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return { snippets: rows ?? [] };
+  });
+
+export const deleteSnippets = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string; snippetId?: string }) => {
+    if (typeof d?.userId !== "string" || (d.snippetId !== undefined && typeof d.snippetId !== "string")) throw new Error("Bad input");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const admin = await requireAdmin(context);
+    let q = admin.from("snippets").delete().eq("user_id", data.userId);
+    if (data.snippetId) q = q.eq("id", data.snippetId);
+    const { error } = await q;
     if (error) throw new Error(error.message);
     return { ok: true };
   });
