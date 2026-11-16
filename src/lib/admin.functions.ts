@@ -107,3 +107,21 @@ export const deleteSnippets = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const deleteMember = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string }) => {
+    if (typeof d?.userId !== "string") throw new Error("Bad input");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const admin = await requireAdmin(context);
+    if (data.userId === context.userId) throw new Error("You can't delete yourself");
+    const { data: target } = await admin.from("user_roles").select("role").eq("user_id", data.userId).eq("role", "admin");
+    if (target?.length) throw new Error("Admins can't be deleted");
+    await admin.from("snippets").delete().eq("user_id", data.userId);
+    await admin.from("user_settings").delete().eq("user_id", data.userId);
+    const { error } = await admin.auth.admin.deleteUser(data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
