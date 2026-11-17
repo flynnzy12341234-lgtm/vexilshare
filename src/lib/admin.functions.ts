@@ -108,6 +108,67 @@ export const deleteSnippets = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const forceSignOut = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { userId: string }) => {
+    if (typeof d?.userId !== "string") throw new Error("Bad input");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const admin = await requireAdmin(context);
+    if (data.userId === context.userId) throw new Error("You can't sign yourself out");
+    const { error } = await admin.auth.admin.signOut(data.userId, "global");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const resetMemberPassword = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { email: string }) => {
+    if (typeof d?.email !== "string" || !d.email.includes("@")) throw new Error("Bad input");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const admin = await requireAdmin(context);
+    const { error } = await admin.auth.resetPasswordForEmail(data.email);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export type AllSnippet = { id: string; title: string; category: string; created_at: string; user_id: string; email: string };
+
+export const listAllSnippets = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ snippets: AllSnippet[] }> => {
+    const admin = await requireAdmin(context);
+    const { data: rows, error } = await admin
+      .from("snippets")
+      .select("id,title,category,created_at,user_id")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    const emails = new Map<string, string>();
+    for (let page = 1; page < 50; page++) {
+      const { data, error: uerr } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+      if (uerr) throw new Error(uerr.message);
+      for (const u of data.users) emails.set(u.id, u.email ?? "");
+      if (data.users.length < 1000) break;
+    }
+    return { snippets: (rows ?? []).map((r) => ({ ...r, email: emails.get(r.user_id) ?? "deleted member" })) };
+  });
+
+export const deleteAnySnippet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { snippetId: string }) => {
+    if (typeof d?.snippetId !== "string") throw new Error("Bad input");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    const admin = await requireAdmin(context);
+    const { error } = await admin.from("snippets").delete().eq("id", data.snippetId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const deleteMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { userId: string }) => {

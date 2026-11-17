@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { deleteMember, deleteSnippets, getIsAdmin, listMemberSnippets, listMembers, setBanned, type Member } from "@/lib/admin.functions";
+import { deleteAnySnippet, deleteMember, deleteSnippets, forceSignOut, getIsAdmin, listAllSnippets, listMemberSnippets, listMembers, resetMemberPassword, setBanned, type AllSnippet, type Member } from "@/lib/admin.functions";
 import { useUser } from "@/lib/auth";
 import { Header } from "@/components/Header";
 
@@ -38,6 +38,7 @@ function AdminPage() {
 
   async function act(fn: () => Promise<unknown>) {
     setMsg("");
+    setOk("");
     try { await fn(); await load(); } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); }
   }
   async function inspect(m: Member) {
@@ -62,6 +63,45 @@ function AdminPage() {
     setSnips((s) => s.filter((x) => x.id !== id));
   }
   const removeMember = useServerFn(deleteMember);
+  const kickOut = useServerFn(forceSignOut);
+  const resetPw = useServerFn(resetMemberPassword);
+  const fetchAll = useServerFn(listAllSnippets);
+  const zapAny = useServerFn(deleteAnySnippet);
+  const [ok, setOk] = useState("");
+  const [allOpen, setAllOpen] = useState(false);
+  const [allSnips, setAllSnips] = useState<AllSnippet[]>([]);
+  const [sq, setSq] = useState("");
+  async function kick(m: Member) {
+    if (!confirm(`Sign ${m.email} out of every device?`)) return;
+    await act(() => kickOut({ data: { userId: m.id } }));
+  }
+  async function reset(m: Member) {
+    if (!confirm(`Email a password reset link to ${m.email}?`)) return;
+    setOk("");
+    try {
+      await resetPw({ data: { email: m.email } });
+      setOk(`Password reset email sent to ${m.email}`);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  }
+  async function toggleAll() {
+    if (allOpen) return setAllOpen(false);
+    setAllOpen(true);
+    setMsg("");
+    try {
+      const r = await fetchAll();
+      setAllSnips(r.snippets);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  }
+  async function zapAll(s: AllSnippet) {
+    if (!confirm(`Delete "${s.title}" by ${s.email}?`)) return;
+    await act(() => zapAny({ data: { snippetId: s.id } }));
+    setAllSnips((x) => x.filter((y) => y.id !== s.id));
+  }
+  const filteredSnips = allSnips.filter((s) => (s.title + s.email + s.category).toLowerCase().includes(sq.toLowerCase()));
   const [sort, setSort] = useState<"joined" | "login" | "snippets">("joined");
   async function erase(m: Member) {
     if (prompt(`Type DELETE to permanently erase ${m.email} and all their code.`) !== "DELETE") return;
@@ -140,6 +180,7 @@ function AdminPage() {
               <button className="btn-ghost ml-auto" onClick={exportCsv}>download member list</button>
             </div>
             {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
+            {ok && <p className="mt-3 text-sm">{ok}</p>}
             <div className="box mt-6 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="border-b border-border text-left">
@@ -162,6 +203,8 @@ function AdminPage() {
                         {m.id !== user?.id && (
                           <button className="btn-ghost" onClick={() => toggle(m)}>{m.banned ? "unban" : "ban"}</button>
                         )}
+                        {m.id !== user?.id && <button className="btn-ghost" onClick={() => kick(m)}>sign out</button>}
+                        <button className="btn-ghost" onClick={() => reset(m)}>reset pw</button>
                         {m.id !== user?.id && <button className="btn-ghost text-destructive" onClick={() => erase(m)}>erase</button>}
                       </td>
                     </tr>
@@ -179,6 +222,29 @@ function AdminPage() {
                   </Fragment>))}
                 </tbody>
               </table>
+            </div>
+            <div className="mt-6">
+              <button className="btn-box" onClick={toggleAll}>{allOpen ? "hide all code" : "browse all code"}</button>
+              {allOpen && (
+                <div className="box mt-3 p-4">
+                  <label className="box mb-3 flex items-center gap-2 px-4 py-2.5">
+                    <span className="shrink-0">find code:</span>
+                    <input value={sq} onChange={(e) => setSq(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="find code" />
+                  </label>
+                  <ul className="space-y-1 text-sm">
+                    {filteredSnips.map((s) => (
+                      <li key={s.id} className="flex items-center justify-between gap-3">
+                        <Link to="/snippet/$id" params={{ id: s.id }} className="underline">{s.title}</Link>
+                        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                          {s.category} · {s.email}
+                          <button className="btn-ghost" onClick={() => zapAll(s)}>delete</button>
+                        </span>
+                      </li>
+                    ))}
+                    {filteredSnips.length === 0 && <li className="text-muted-foreground">no snippets</li>}
+                  </ul>
+                </div>
+              )}
             </div>
           </>
         )}
