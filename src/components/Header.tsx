@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Diamond } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
@@ -71,31 +72,38 @@ export function Header() {
 
   return (
     <nav className="mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 pt-6 text-sm">
-      <button className="btn-ghost" onClick={toggleTheme}>
-        {dark ? "light mode" : "dark mode"}
-      </button>
       {user ? (
         <>
-          {admin && <Link to="/admin" className="btn-ghost">admin</Link>}
           <Link to="/new" className="btn-box">+ share code</Link>
-          <button
-            className="btn-ghost"
-            onClick={async () => {
-              await supabase.auth.signOut();
-              navigate({ to: "/" });
-            }}
-          >
-            sign out
-          </button>
-          <div className="flex shrink-0 items-start gap-2">
-            <Button asChild variant="ghost" size="icon" className="rounded-full text-foreground">
-              <Link to="/bob" aria-label="Open Bob" title="Bob"><Diamond aria-hidden="true" /></Link>
-            </Button>
-            <ProfileBadge user={user} />
-          </div>
+          <Button asChild variant="ghost" size="icon" className="rounded-full text-foreground">
+            <Link to="/bob" aria-label="Open Bob" title="Bob"><Diamond aria-hidden="true" /></Link>
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger className="rounded-full outline-none" aria-label="Account menu">
+              <ProfileBadge user={user} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={toggleTheme}>{dark ? "light mode" : "dark mode"}</DropdownMenuItem>
+              {admin && <DropdownMenuItem asChild><Link to="/admin">admin</Link></DropdownMenuItem>}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={async () => {
+                  await supabase.auth.signOut();
+                  navigate({ to: "/" });
+                }}
+              >
+                sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </>
       ) : (
-        <Link to="/auth" className="btn-box">sign in</Link>
+        <>
+          <button className="btn-ghost" onClick={toggleTheme}>{dark ? "light mode" : "dark mode"}</button>
+          <Link to="/auth" className="btn-box">sign in</Link>
+        </>
       )}
     </nav>
   );

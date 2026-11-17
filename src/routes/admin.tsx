@@ -71,6 +71,7 @@ function AdminPage() {
   const [allOpen, setAllOpen] = useState(false);
   const [allSnips, setAllSnips] = useState<AllSnippet[]>([]);
   const [sq, setSq] = useState("");
+  const [tab, setTab] = useState<"overview" | "members" | "code">("overview");
   async function kick(m: Member) {
     if (!confirm(`Sign ${m.email} out of every device?`)) return;
     await act(() => kickOut({ data: { userId: m.id } }));
@@ -161,13 +162,22 @@ function AdminPage() {
         )}
         {state === "ok" && (
           <>
-            <div className="mt-4 flex flex-wrap gap-4">
+            <div role="tablist" className="mt-4 flex flex-wrap gap-2 border-b border-border pb-3 text-sm">
+              {(["overview", "members", "code"] as const).map((t) => (
+                <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "btn-box" : "btn-ghost"}
+                  onClick={() => { setTab(t); if (t === "code" && !allOpen) toggleAll(); }}>{t}</button>
+              ))}
+            </div>
+            {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
+            {ok && <p className="mt-3 text-sm">{ok}</p>}
+            {tab === "overview" && <div className="mt-4 flex flex-wrap gap-4">
               <div className="box p-4"><div className="text-3xl font-bold">{members.length}</div><div className="text-sm text-muted-foreground">members</div></div>
               <div className="box p-4"><div className="text-3xl font-bold">{members.filter((m) => m.banned).length}</div><div className="text-sm text-muted-foreground">banned</div></div>
               <div className="box p-4"><div className="text-3xl font-bold">{activeWeek}</div><div className="text-sm text-muted-foreground">active this week</div></div>
               <div className="box p-4"><div className="text-3xl font-bold">{newWeek}</div><div className="text-sm text-muted-foreground">new this week</div></div>
               <div className="box p-4"><div className="text-3xl font-bold">{totalSnips}</div><div className="text-sm text-muted-foreground">snippets</div></div>
-            </div>
+            </div>}
+            {tab === "members" && <>
             <label className="box mt-4 flex items-center gap-2 px-4 py-2.5">
               <span className="shrink-0">find member:</span>
               <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="find member" />
@@ -179,8 +189,6 @@ function AdminPage() {
               ))}
               <button className="btn-ghost ml-auto" onClick={exportCsv}>download member list</button>
             </div>
-            {msg && <p className="mt-3 text-sm text-destructive">{msg}</p>}
-            {ok && <p className="mt-3 text-sm">{ok}</p>}
             <div className="box mt-6 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="border-b border-border text-left">
@@ -223,8 +231,8 @@ function AdminPage() {
                 </tbody>
               </table>
             </div>
-            <div className="mt-6">
-              <button className="btn-box" onClick={toggleAll}>{allOpen ? "hide all code" : "browse all code"}</button>
+            </>}
+            {tab === "code" && <div className="mt-4">
               {allOpen && (
                 <div className="box mt-3 p-4">
                   <label className="box mb-3 flex items-center gap-2 px-4 py-2.5">
@@ -245,7 +253,7 @@ function AdminPage() {
                   </ul>
                 </div>
               )}
-            </div>
+            </div>}
           </>
         )}
       </main>
