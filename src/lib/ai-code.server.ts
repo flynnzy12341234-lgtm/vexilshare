@@ -6,7 +6,7 @@ import { buildSystemPrompt, buildUserPrompt, generatedCodeSchema, type Generated
 // Groq's OpenAI-compatible endpoint — generation bills to the project's own
 // Groq key, never to Lovable workspace credits.
 const GATEWAY_URL = "https://api.groq.com/openai/v1";
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-120b";
 
 function errorStatus(error: unknown): number | undefined {
   if (error && typeof error === "object" && "statusCode" in error) {
