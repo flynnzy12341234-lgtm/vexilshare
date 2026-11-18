@@ -11,6 +11,6 @@
 
 - Keep snippet execution in an opaque-origin sandboxed iframe; detect unmistakable unsupported source-language signatures before trusting saved labels so non-browser code is never executed as JavaScript.
 - Non-browser snippets execute through Judge0's isolated public API via server functions, with discovered runtime choices and bounded input/resources; never execute untrusted snippets on the app server or assume all languages support graphical or interactive sessions.
-- AI code generation lives in `src/lib/ai-code.server.ts` (server-only, Lovable AI Gateway) behind the signed-in `generateCode` server function; it must only emit one self-contained HTML file with inline CSS/JS and no external resources so output always runs in the sandboxed player.
+- AI code generation lives in `src/lib/ai-code.server.ts` (server-only, Groq via its OpenAI-compatible endpoint and the `GROQ_API_KEY` secret, so it never spends Lovable credits) behind the signed-in `generateCode` server function; it must only emit one self-contained HTML file with inline CSS/JS and no external resources so output always runs in the sandboxed player.
 - The dedicated generator page hands validated generated drafts to Share Code through tab-local session storage and an explicit search marker; keep code out of URLs and consume storage only after hydration and sign-in.
 - Admin access is decided server-side via the `user_roles` table and `has_role`; admin server functions verify the caller's role before loading the service-role client, and admins cannot be banned.
