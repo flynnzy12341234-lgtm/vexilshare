@@ -71,16 +71,19 @@ export type Database = {
       user_settings: {
         Row: {
           dark_mode: boolean
+          language: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           dark_mode?: boolean
+          language?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           dark_mode?: boolean
+          language?: string | null
           updated_at?: string
           user_id?: string
         }
