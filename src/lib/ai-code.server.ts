@@ -3,10 +3,10 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { Output, streamText } from "ai";
 import { buildSystemPrompt, buildUserPrompt, generatedCodeSchema, type GeneratedCode } from "@/lib/ai-code";
 
-// Groq's OpenAI-compatible endpoint — generation bills to the project's own
-// Groq key, never to Lovable workspace credits.
-const GATEWAY_URL = "https://api.groq.com/openai/v1";
-const MODEL = "openai/gpt-oss-120b";
+// Gemini's OpenAI-compatible endpoint — generation bills to the project's own
+// Gemini key, never to Lovable workspace credits.
+const GATEWAY_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
+const MODEL = "gemini-2.5-flash";
 
 function errorStatus(error: unknown): number | undefined {
   if (error && typeof error === "object" && "statusCode" in error) {
@@ -31,7 +31,7 @@ export async function generateBrowserCode(
   prompt: string,
   category: string,
 ): Promise<GeneratedCode> {
-  const apiKey = process.env["GROQ_API_KEY"];
+  const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey) throw new Error("AI is not configured correctly. Please try again later.");
 
   const provider = createOpenAI({
