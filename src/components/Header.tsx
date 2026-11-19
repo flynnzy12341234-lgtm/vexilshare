@@ -9,6 +9,7 @@ import { useUser } from "@/lib/auth";
 import { useTheme } from "@/lib/useTheme";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useLang } from "@/lib/useLang";
 import { getIsAdmin } from "@/lib/admin.functions";
 
 function pickAvatar(source: unknown) {
@@ -63,6 +64,11 @@ export function Header() {
   const { user } = useUser();
   const navigate = useNavigate();
   const { dark, toggleTheme } = useTheme();
+  const { lang, setLang, t } = useLang();
+  const langSwitch = (
+    <button className="btn-ghost font-semibold" aria-label={t("nav.language")} title={t("nav.language")}
+      onClick={() => setLang(lang === "en" ? "es" : "en")}>{lang === "en" ? "ES" : "EN"}</button>
+  );
   const checkAdmin = useServerFn(getIsAdmin);
   const [admin, setAdmin] = useState(false);
   useEffect(() => {
@@ -74,19 +80,20 @@ export function Header() {
     <nav className="mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 pt-6 text-sm">
       {user ? (
         <>
-          <Link to="/new" className="btn-box">+ share code</Link>
+          {langSwitch}
+          <Link to="/new" className="btn-box">{t("nav.shareCode")}</Link>
           <Button asChild variant="ghost" size="icon" className="rounded-full text-foreground">
-            <Link to="/bob" aria-label="Open Bob" title="Bob"><Diamond aria-hidden="true" /></Link>
+            <Link to="/bob" aria-label={t("nav.openBob")} title="Bob"><Diamond aria-hidden="true" /></Link>
           </Button>
           <DropdownMenu>
-            <DropdownMenuTrigger className="rounded-full outline-none" aria-label="Account menu">
+            <DropdownMenuTrigger className="rounded-full outline-none" aria-label={t("nav.accountMenu")}>
               <ProfileBadge user={user} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={toggleTheme}>{dark ? "light mode" : "dark mode"}</DropdownMenuItem>
-              {admin && <DropdownMenuItem asChild><Link to="/admin">admin</Link></DropdownMenuItem>}
+              <DropdownMenuItem onSelect={toggleTheme}>{dark ? t("nav.lightMode") : t("nav.darkMode")}</DropdownMenuItem>
+              {admin && <DropdownMenuItem asChild><Link to="/admin">{t("nav.admin")}</Link></DropdownMenuItem>}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onSelect={async () => {
@@ -94,15 +101,16 @@ export function Header() {
                   navigate({ to: "/" });
                 }}
               >
-                sign out
+                {t("nav.signOut")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </>
       ) : (
         <>
-          <button className="btn-ghost" onClick={toggleTheme}>{dark ? "light mode" : "dark mode"}</button>
-          <Link to="/auth" className="btn-box">sign in</Link>
+          {langSwitch}
+          <button className="btn-ghost" onClick={toggleTheme}>{dark ? t("nav.lightMode") : t("nav.darkMode")}</button>
+          <Link to="/auth" className="btn-box">{t("nav.signIn")}</Link>
         </>
       )}
     </nav>

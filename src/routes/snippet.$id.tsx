@@ -1,3 +1,4 @@
+import { useLang } from "@/lib/useLang";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/snippet/$id")({
 });
 
 function SnippetPage() {
+  const { t } = useLang();
   const { id } = Route.useParams();
   const { user } = useUser();
   const navigate = useNavigate();
@@ -35,21 +37,21 @@ function SnippetPage() {
       <Header />
       <main className="mx-auto max-w-4xl px-6 pb-20">
         <Link to="/" className="logo text-[3rem]">vexil</Link>
-        {s === undefined && <p className="mt-8">loading…</p>}
-        {s === null && <p className="mt-8">This code doesn't exist.</p>}
+        {s === undefined && <p className="mt-8">{t("common.loading")}</p>}
+        {s === null && <p className="mt-8">{t("common.notExist")}</p>}
         {s && (
           <div className="mt-6">
-            <span className="text-sm text-muted-foreground">{s.category} · {s.language} · by {s.author_name}</span>
+            <span className="text-sm text-muted-foreground">{s.category} · {s.language} · {t("home.by")} {s.author_name}</span>
             <h1 className="mt-1 text-3xl font-bold">{s.title}</h1>
             {s.description && <p className="mt-2 text-muted-foreground">{s.description}</p>}
             <div className="mt-4 flex gap-3">
               <button className="btn-box" onClick={() => { navigator.clipboard.writeText(s.code); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-                {copied ? "copied!" : "copy code"}
+                {copied ? t("snippet.copied") : t("snippet.copyCode")}
               </button>
-              <Link to="/run/$id" params={{ id: s.id }} className="btn-ghost">test code</Link>
-              <button className="btn-ghost" onClick={() => navigator.clipboard.writeText(window.location.href)}>copy link</button>
+              <Link to="/run/$id" params={{ id: s.id }} className="btn-ghost">{t("snippet.testCode")}</Link>
+              <button className="btn-ghost" onClick={() => navigator.clipboard.writeText(window.location.href)}>{t("snippet.copyLink")}</button>
               {user?.id === s.user_id && (
-                <button className="btn-ghost" onClick={async () => { await supabase.from("snippets").delete().eq("id", s.id); navigate({ to: "/" }); }}>delete</button>
+                <button className="btn-ghost" onClick={async () => { await supabase.from("snippets").delete().eq("id", s.id); navigate({ to: "/" }); }}>{t("snippet.delete")}</button>
               )}
             </div>
             <pre className="box mt-6 overflow-auto bg-muted p-5 font-mono text-sm">{s.code}</pre>

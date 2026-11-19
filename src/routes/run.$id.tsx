@@ -1,3 +1,4 @@
+import { useLang } from "@/lib/useLang";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/run/$id")({
 });
 
 function RunPage() {
+  const { t } = useLang();
   const { id } = Route.useParams();
   const [s, setS] = useState<Tables<"snippets"> | null | undefined>(undefined);
   const [runKey, setRunKey] = useState(0);
@@ -37,18 +39,18 @@ function RunPage() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
-        <Link to="/snippet/$id" params={{ id }} className="btn-ghost mt-4" aria-label="back to code">← back</Link>
-        {s === undefined && <p className="mt-8">loading…</p>}
-        {s === null && <p className="mt-8">This code doesn't exist.</p>}
+        <Link to="/snippet/$id" params={{ id }} className="btn-ghost mt-4" aria-label={t("run.backLabel")}>{t("run.back")}</Link>
+        {s === undefined && <p className="mt-8">{t("common.loading")}</p>}
+        {s === null && <p className="mt-8">{t("common.notExist")}</p>}
         {s && (
           <div className="mt-6">
-            <span className="text-sm text-muted-foreground">{s.category} · {s.language} · by {s.author_name}</span>
+            <span className="text-sm text-muted-foreground">{s.category} · {s.language} · {t("home.by")} {s.author_name}</span>
             <h1 className="mt-1 text-3xl font-bold">{s.title}</h1>
             {kind === "unsupported" ? (
               <RemoteCodeRunner key={s.id} code={s.code} language={sourceLanguage ?? s.language} />
             ) : kind ? (
               <>
-                <Button className="btn-box mt-4" onClick={() => setRunKey((k) => k + 1)}>run again</Button>
+                <Button className="btn-box mt-4" onClick={() => setRunKey((k) => k + 1)}>{t("run.runAgain")}</Button>
                 <iframe
                   key={runKey}
                   title={`${s.title} running`}

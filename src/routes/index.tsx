@@ -1,7 +1,9 @@
+import { useLang } from "@/lib/useLang";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DEFAULT_CATEGORY, type Category } from "@/lib/auth";
+import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 
 export const Route = createFileRoute("/")({
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/")({
 type Snippet = { id: string; title: string; description: string; category: string; language: string; author_name: string; code: string };
 
 function Index() {
+  const { t } = useLang();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<Category | null>(DEFAULT_CATEGORY);
   const [items, setItems] = useState<Snippet[]>([]);
@@ -49,13 +52,13 @@ function Index() {
       <main className="mx-auto max-w-5xl px-6 pb-20">
         <h1 className="logo mt-6 text-center">vexil</h1>
         <label className="box mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5">
-          <span className="shrink-0 whitespace-nowrap">search code:</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="search code" />
+          <span className="shrink-0 whitespace-nowrap">{t("home.searchCode")}</span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label={t("home.searchCode")} />
         </label>
         <div className="mt-8 grid grid-cols-3 gap-6 sm:gap-16">
           {CATEGORIES.map((c) => (
             <button key={c} onClick={() => pickCategory(c)} className={`box py-4 transition ${cat === c ? "box-active" : "hover:-translate-y-0.5"}`}>
-              {c}
+              {t(`cat.${c}` as MessageKey)}
             </button>
           ))}
         </div>
@@ -67,12 +70,12 @@ function Index() {
                   <span className="text-xs text-muted-foreground">{s.category} · {s.language}</span>
                   <h2 className="mt-1 font-semibold leading-tight">{s.title}</h2>
                   <pre className="mt-3 flex-1 overflow-hidden rounded-md bg-muted p-2 font-mono text-[11px] leading-snug">{s.code.slice(0, 400)}</pre>
-                  <span className="mt-2 text-xs text-muted-foreground">by {s.author_name}</span>
+                  <span className="mt-2 text-xs text-muted-foreground">{t("home.by")} {s.author_name}</span>
                 </Link>
               ))}
         </div>
         {!loading && items.length === 0 && (
-          <p className="mt-10 text-center text-muted-foreground">No code yet. <Link to="/new" className="underline">Share the first one.</Link></p>
+          <p className="mt-10 text-center text-muted-foreground">{t("home.noCodeYet")} <Link to="/new" className="underline">{t("home.shareFirst")}</Link></p>
         )}
       </main>
     </div>

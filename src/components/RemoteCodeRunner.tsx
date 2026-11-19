@@ -1,3 +1,4 @@
+import { useLang } from "@/lib/useLang";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Play, RotateCcw } from "lucide-react";
@@ -6,6 +7,7 @@ import { executeCode, getExecutionLanguages } from "@/lib/remote-code.functions"
 import { executionOutput, matchExecutionLanguage, type ExecutionLanguage, type ExecutionResult } from "@/lib/remote-code";
 
 export function RemoteCodeRunner({ code, language }: { code: string; language: string }) {
+  const { t } = useLang();
   const loadLanguages = useServerFn(getExecutionLanguages);
   const execute = useServerFn(executeCode);
   const [languages, setLanguages] = useState<ExecutionLanguage[]>([]);
@@ -26,7 +28,7 @@ export function RemoteCodeRunner({ code, language }: { code: string; language: s
       setLanguages(available);
       setSelected(matchExecutionLanguage(available, language));
     }).catch(() => {
-      if (active) setError("Couldn't load the available languages. Please try again.");
+      if (active) setError(t("runner.loadError"));
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [language, loadLanguages, reload]);
@@ -39,31 +41,31 @@ export function RemoteCodeRunner({ code, language }: { code: string; language: s
     try {
       setResult(await execute({ data: { languageId: selected, code, stdin } }));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Execution failed. Please try again.");
+      setError(cause instanceof Error ? cause.message : t("runner.execFailed"));
     } finally {
       setRunning(false);
     }
   }
 
   return (
-    <section className="mt-6 space-y-4" aria-label="Code execution">
+    <section className="mt-6 space-y-4" aria-label={t("runner.sectionLabel")}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-0 flex-1 space-y-2 text-sm">
-          <span>language</span>
+          <span>{t("runner.language")}</span>
           <select aria-label="Execution language" className="field" disabled={loading || running} value={selected ?? ""} onChange={(event) => { setSelected(Number(event.target.value)); setResult(null); }}>
-            <option value="" disabled>{loading ? "loading languages…" : "choose a language"}</option>
+            <option value="" disabled>{loading ? t("runner.loadingLangs") : t("runner.chooseLang")}</option>
             {languages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
-        <Button onClick={run} disabled={loading || running || selected === null}><Play />{running ? "running…" : result ? "run again" : "run code"}</Button>
+        <Button onClick={run} disabled={loading || running || selected === null}><Play />{running ? t("runner.running") : result ? t("runner.runAgain") : t("runner.runCode")}</Button>
       </div>
-      {!loading && selected === null && languages.length > 0 && <p className="text-sm text-muted-foreground">No matching runtime for {language}. Choose an available language.</p>}
+      {!loading && selected === null && languages.length > 0 && <p className="text-sm text-muted-foreground">{t("runner.noRuntime", { language })}</p>}
       <label className="block space-y-2 text-sm">
-        <span>program input</span>
+        <span>{t("runner.programInput")}</span>
         <textarea aria-label="Program input" className="field min-h-24 font-mono" maxLength={8192} value={stdin} disabled={running} onChange={(event) => setStdin(event.target.value)} />
       </label>
-      {error && <div role="alert" className="text-destructive">{error}{languages.length === 0 && <Button variant="outline" className="ml-3" onClick={() => setReload((value) => value + 1)}><RotateCcw />retry</Button>}</div>}
-      <div className="flex items-center justify-between text-sm"><h2 className="font-semibold">output</h2><span role="status" className="text-muted-foreground">{running ? "running…" : result?.status.description ?? "ready"}</span></div>
+      {error && <div role="alert" className="text-destructive">{error}{languages.length === 0 && <Button variant="outline" className="ml-3" onClick={() => setReload((value) => value + 1)}><RotateCcw />{t("runner.retry")}</Button>}</div>}
+      <div className="flex items-center justify-between text-sm"><h2 className="font-semibold">{t("runner.output")}</h2><span role="status" className="text-muted-foreground">{running ? t("runner.running") : result?.status.description ?? t("runner.ready")}</span></div>
       <pre aria-label="Program output" className="box min-h-48 overflow-auto whitespace-pre-wrap break-words bg-muted p-5 font-mono text-sm">{running ? "…" : result ? executionOutput(result) : ""}</pre>
     </section>
   );
