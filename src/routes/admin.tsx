@@ -183,7 +183,7 @@ function AdminPage() {
             {tab === "members" && <>
             <label className="box mt-4 flex items-center gap-2 px-4 py-2.5">
               <span className="shrink-0">{t("admin.findMember")}</span>
-              <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="find member" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label={t("admin.findMember")} />
             </label>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               <span>{t("admin.sortBy")}</span>
@@ -240,7 +240,7 @@ function AdminPage() {
                 <div className="box mt-3 p-4">
                   <label className="box mb-3 flex items-center gap-2 px-4 py-2.5">
                     <span className="shrink-0">{t("admin.findCode")}</span>
-                    <input value={sq} onChange={(e) => setSq(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label="find code" />
+                    <input value={sq} onChange={(e) => setSq(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label={t("admin.findCode")} />
                   </label>
                   <ul className="space-y-1 text-sm">
                     {filteredSnips.map((s) => (

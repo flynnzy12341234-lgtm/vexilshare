@@ -36,6 +36,7 @@ function initialsOf(user: User) {
 }
 
 function ProfileBadge({ user }: { user: User }) {
+  const { t } = useLang();
   const [broken, setBroken] = useState(false);
   const src = avatarUrl(user);
   return (
@@ -44,7 +45,7 @@ function ProfileBadge({ user }: { user: User }) {
         {src && !broken ? (
           <img
             src={src}
-            alt={`${user.email} profile picture`}
+            alt={`${user.email} ${t("nav.profilePic")}`}
             referrerPolicy="no-referrer"
             onError={() => setBroken(true)}
             className="h-full w-full object-cover"

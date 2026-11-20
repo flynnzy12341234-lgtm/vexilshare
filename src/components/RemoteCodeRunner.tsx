@@ -52,7 +52,7 @@ export function RemoteCodeRunner({ code, language }: { code: string; language: s
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-0 flex-1 space-y-2 text-sm">
           <span>{t("runner.language")}</span>
-          <select aria-label="Execution language" className="field" disabled={loading || running} value={selected ?? ""} onChange={(event) => { setSelected(Number(event.target.value)); setResult(null); }}>
+          <select aria-label={t("runner.language")} className="field" disabled={loading || running} value={selected ?? ""} onChange={(event) => { setSelected(Number(event.target.value)); setResult(null); }}>
             <option value="" disabled>{loading ? t("runner.loadingLangs") : t("runner.chooseLang")}</option>
             {languages.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
@@ -62,11 +62,11 @@ export function RemoteCodeRunner({ code, language }: { code: string; language: s
       {!loading && selected === null && languages.length > 0 && <p className="text-sm text-muted-foreground">{t("runner.noRuntime", { language })}</p>}
       <label className="block space-y-2 text-sm">
         <span>{t("runner.programInput")}</span>
-        <textarea aria-label="Program input" className="field min-h-24 font-mono" maxLength={8192} value={stdin} disabled={running} onChange={(event) => setStdin(event.target.value)} />
+        <textarea aria-label={t("runner.programInput")} className="field min-h-24 font-mono" maxLength={8192} value={stdin} disabled={running} onChange={(event) => setStdin(event.target.value)} />
       </label>
       {error && <div role="alert" className="text-destructive">{error}{languages.length === 0 && <Button variant="outline" className="ml-3" onClick={() => setReload((value) => value + 1)}><RotateCcw />{t("runner.retry")}</Button>}</div>}
       <div className="flex items-center justify-between text-sm"><h2 className="font-semibold">{t("runner.output")}</h2><span role="status" className="text-muted-foreground">{running ? t("runner.running") : result?.status.description ?? t("runner.ready")}</span></div>
-      <pre aria-label="Program output" className="box min-h-48 overflow-auto whitespace-pre-wrap break-words bg-muted p-5 font-mono text-sm">{running ? "…" : result ? executionOutput(result) : ""}</pre>
+      <pre aria-label={t("runner.output")} className="box min-h-48 overflow-auto whitespace-pre-wrap break-words bg-muted p-5 font-mono text-sm">{running ? "…" : result ? executionOutput(result) : ""}</pre>
     </section>
   );
 }

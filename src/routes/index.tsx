@@ -67,7 +67,7 @@ function Index() {
             ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="box aspect-square animate-pulse" />)
             : items.map((s) => (
                 <Link key={s.id} to="/snippet/$id" params={{ id: s.id }} className="box flex aspect-square flex-col overflow-hidden p-4 transition hover:-translate-y-1">
-                  <span className="text-xs text-muted-foreground">{s.category} · {s.language}</span>
+                  <span className="text-xs text-muted-foreground">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language}</span>
                   <h2 className="mt-1 font-semibold leading-tight">{s.title}</h2>
                   <pre className="mt-3 flex-1 overflow-hidden rounded-md bg-muted p-2 font-mono text-[11px] leading-snug">{s.code.slice(0, 400)}</pre>
                   <span className="mt-2 text-xs text-muted-foreground">{t("home.by")} {s.author_name}</span>

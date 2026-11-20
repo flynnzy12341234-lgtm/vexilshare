@@ -2,7 +2,8 @@ import { useLang } from "@/lib/useLang";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useUser } from "@/lib/auth";
+import { CATEGORIES, useUser, type Category } from "@/lib/auth";
+import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -41,7 +42,7 @@ function SnippetPage() {
         {s === null && <p className="mt-8">{t("common.notExist")}</p>}
         {s && (
           <div className="mt-6">
-            <span className="text-sm text-muted-foreground">{s.category} · {s.language} · {t("home.by")} {s.author_name}</span>
+            <span className="text-sm text-muted-foreground">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language} · {t("home.by")} {s.author_name}</span>
             <h1 className="mt-1 text-3xl font-bold">{s.title}</h1>
             {s.description && <p className="mt-2 text-muted-foreground">{s.description}</p>}
             <div className="mt-4 flex gap-3">
