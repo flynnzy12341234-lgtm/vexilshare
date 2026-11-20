@@ -6,7 +6,7 @@ import { buildSystemPrompt, buildUserPrompt, generatedCodeSchema, type Generated
 // Gemini's OpenAI-compatible endpoint — generation bills to the project's own
 // Gemini key, never to Lovable workspace credits.
 const GATEWAY_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-3.5-flash";
 
 function errorStatus(error: unknown): number | undefined {
   if (error && typeof error === "object" && "statusCode" in error) {
