@@ -51,6 +51,7 @@ function Index() {
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
         <h1 className="logo mt-6 text-center">vexil</h1>
+        <p className="mt-1 text-center text-[11px] uppercase tracking-[0.42em] text-muted-foreground sm:text-sm">{t("home.slogan")}</p>
         <label className="box mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5">
           <span className="shrink-0 whitespace-nowrap">{t("home.searchCode")}</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label={t("home.searchCode")} />
