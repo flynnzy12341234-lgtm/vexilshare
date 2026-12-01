@@ -50,24 +50,30 @@ function Index() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
-        <h1 className="logo mt-6 text-center">vexil</h1>
-        <p className="mt-1 text-center text-[11px] uppercase tracking-[0.42em] text-muted-foreground sm:text-sm">{t("home.slogan")}</p>
-        <label className="box mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5">
+        <h1 className="logo mt-6 text-center" aria-label="vexil">
+          {"vexil".split("").map((ch, i) => (
+            <span key={i} aria-hidden className="anim-letter inline-block" style={{ animationDelay: `${i * 70}ms` }}>
+              {ch}
+            </span>
+          ))}
+        </h1>
+        <p className="anim-rise mt-1 text-center text-[11px] uppercase tracking-[0.42em] text-muted-foreground sm:text-sm" style={{ animationDelay: "420ms" }}>{t("home.slogan")}</p>
+        <label className="box anim-rise mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5" style={{ animationDelay: "500ms" }}>
           <span className="shrink-0 whitespace-nowrap">{t("home.searchCode")}</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label={t("home.searchCode")} />
         </label>
         <div className="mt-8 grid grid-cols-3 gap-6 sm:gap-16">
-          {CATEGORIES.map((c) => (
-            <button key={c} onClick={() => pickCategory(c)} className={`box py-4 transition ${cat === c ? "box-active" : "hover:-translate-y-0.5"}`}>
+          {CATEGORIES.map((c, i) => (
+            <button key={c} onClick={() => pickCategory(c)} className={`box anim-rise py-4 transition ${cat === c ? "box-active" : "hover:-translate-y-0.5"}`} style={{ animationDelay: `${580 + i * 90}ms` }}>
               {t(`cat.${c}` as MessageKey)}
             </button>
           ))}
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-16">
+        <div key={cat ?? "all"} className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-16">
           {loading
-            ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="box aspect-square animate-pulse" />)
-            : items.map((s) => (
-                <Link key={s.id} to="/snippet/$id" params={{ id: s.id }} className="box flex aspect-square flex-col overflow-hidden p-4 transition hover:-translate-y-1">
+            ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="box anim-rise aspect-square animate-pulse" style={{ animationDelay: `${i * 60}ms` }} />)
+            : items.map((s, i) => (
+                <Link key={s.id} to="/snippet/$id" params={{ id: s.id }} className="box card-lift anim-card flex aspect-square flex-col overflow-hidden p-4 hover:-translate-y-1" style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}>
                   <span className="text-xs text-muted-foreground">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language}</span>
                   <h2 className="mt-1 font-semibold leading-tight">{s.title}</h2>
                   <pre className="mt-3 flex-1 overflow-hidden rounded-md bg-muted p-2 font-mono text-[11px] leading-snug">{s.code.slice(0, 400)}</pre>
@@ -76,7 +82,7 @@ function Index() {
               ))}
         </div>
         {!loading && items.length === 0 && (
-          <p className="mt-10 text-center text-muted-foreground">{t("home.noCodeYet")} <Link to="/new" className="underline">{t("home.shareFirst")}</Link></p>
+          <p className="anim-rise mt-10 text-center text-muted-foreground">{t("home.noCodeYet")} <Link to="/new" className="underline">{t("home.shareFirst")}</Link></p>
         )}
       </main>
     </div>

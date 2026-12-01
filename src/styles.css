@@ -61,10 +61,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-lift: var(--lift-shadow);
 }
 
 :root {
   --radius: 0.75rem;
+  --lift-shadow: 0 14px 30px -18px oklch(0 0 0 / 40%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.12 0 0);
   --card: oklch(1 0 0);
@@ -100,6 +102,7 @@
 }
 
 .dark {
+  --lift-shadow: 0 14px 30px -18px oklch(0 0 0 / 75%);
   --background: oklch(0.13 0 0);
   --foreground: oklch(0.97 0 0);
   --card: oklch(0.21 0 0);
@@ -158,4 +161,31 @@
   .btn-box:focus-visible, .btn-ghost:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .field { width: 100%; border: 1.5px solid var(--foreground); border-radius: var(--radius); padding: .6rem .9rem; background: var(--card); outline: none; transition: box-shadow .15s ease; }
   .field:focus { box-shadow: 0 0 0 3px var(--ring); }
+  .card-lift { transition: transform .18s ease, box-shadow .18s ease, background-color .15s ease, border-color .15s ease, color .15s ease; }
+  .card-lift:hover { box-shadow: var(--lift-shadow); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes letter-in {
+  from { opacity: 0; transform: translateY(.32em) rotate(-3deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@layer utilities {
+  .anim-rise { animation: rise-in .55s cubic-bezier(.22,.68,.24,1) both; }
+  .anim-letter { animation: letter-in .6s cubic-bezier(.22,.68,.24,1) both; }
+  .anim-card { animation: card-in .5s cubic-bezier(.22,.68,.24,1) both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-letter, .anim-card { animation: none; }
 }
