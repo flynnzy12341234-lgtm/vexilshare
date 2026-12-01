@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, useUser, type Category } from "@/lib/auth";
 import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
-import markAsset from "@/assets/vexil-mark.png.asset.json";
 import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/snippet/$id")({
@@ -38,7 +37,6 @@ function SnippetPage() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-4xl px-6 pb-20">
-        <img src={markAsset.url} alt="" aria-hidden className="brand-mark mt-4 h-10 w-auto" />
         <Link to="/" className="logo text-[3rem]">vexil</Link>
         {s === undefined && <p className="mt-8">{t("common.loading")}</p>}
         {s === null && <p className="mt-8">{t("common.notExist")}</p>}

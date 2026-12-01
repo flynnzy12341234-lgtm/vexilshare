@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DEFAULT_CATEGORY, type Category } from "@/lib/auth";
 import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
-import markAsset from "@/assets/vexil-mark.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -51,8 +50,7 @@ function Index() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
-        <img src={markAsset.url} alt="" aria-hidden className="brand-mark anim-rise mx-auto mt-6 h-16 w-auto sm:h-24" />
-        <h1 className="logo mt-3 text-center" aria-label="vexil">
+        <h1 className="logo mt-6 text-center" aria-label="vexil">
           {"vexil".split("").map((ch, i) => (
             <span key={i} aria-hidden className="anim-letter inline-block" style={{ animationDelay: `${i * 70}ms` }}>
               {ch}
