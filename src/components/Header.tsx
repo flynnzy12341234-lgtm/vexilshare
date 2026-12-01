@@ -7,6 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/auth";
 import { useTheme } from "@/lib/useTheme";
+import markAsset from "@/assets/vexil-mark.png.asset.json";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useLang } from "@/lib/useLang";
@@ -79,6 +80,9 @@ export function Header() {
 
   return (
     <nav className="mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 pt-6 text-sm">
+      <Link to="/" aria-label="vexil" className="mr-auto shrink-0">
+        <img src={markAsset.url} alt="" aria-hidden className="brand-mark h-8 w-auto sm:h-9" />
+      </Link>
       {user ? (
         <>
           {langSwitch}

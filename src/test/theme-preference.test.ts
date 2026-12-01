@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   LEGACY_THEME_KEY,
   THEME_KEY,
+  applyStoredTheme,
   readStoredTheme,
   resolveTheme,
   shouldStoreTheme,
@@ -24,6 +25,16 @@ describe("dark mode preference", () => {
 
   it("falls back to light when nothing was ever saved", () => {
     expect(readStoredTheme()).toBe(false);
+  });
+
+  it("puts the saved choice on the page on every route", () => {
+    localStorage.setItem(THEME_KEY, "dark");
+    expect(applyStoredTheme()).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    localStorage.setItem(THEME_KEY, "light");
+    expect(applyStoredTheme()).toBe(false);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 
   it("lets the account win over a device that never picked one", () => {

@@ -163,6 +163,9 @@
   .field:focus { box-shadow: 0 0 0 3px var(--ring); }
   .card-lift { transition: transform .18s ease, box-shadow .18s ease, background-color .15s ease, border-color .15s ease, color .15s ease; }
   .card-lift:hover { box-shadow: var(--lift-shadow); }
+  .brand-mark { display: block; }
+  /* The mark is a black glyph on transparency, so dark mode flips it to white. */
+  .dark .brand-mark { filter: invert(1); }
 }
 
 @keyframes rise-in {

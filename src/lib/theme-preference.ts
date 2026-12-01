@@ -19,3 +19,11 @@ export function readStoredTheme(): boolean {
     localStorage.getItem(THEME_KEY) ?? localStorage.getItem(LEGACY_THEME_KEY);
   return raw === "dark";
 }
+
+// Puts this browser's saved choice on the page. Every route needs this, not only
+// the ones that render the header, so the choice holds site-wide.
+export function applyStoredTheme(): boolean {
+  const dark = readStoredTheme();
+  document.documentElement.classList.toggle("dark", dark);
+  return dark;
+}

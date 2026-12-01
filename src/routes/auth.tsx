@@ -2,6 +2,7 @@ import { useLang } from "@/lib/useLang";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { lovable } from "@/integrations/lovable/index";
+import markAsset from "@/assets/vexil-mark.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -32,7 +33,8 @@ function AuthPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6">
-      <Link to="/" className="logo text-[4rem]">vexil</Link>
+      <img src={markAsset.url} alt="" aria-hidden className="brand-mark h-16 w-auto sm:h-20" />
+      <Link to="/" className="logo mt-3 text-[4rem]">vexil</Link>
       <div className="box mt-6 w-full max-w-sm space-y-3 p-6">
         <button
           type="button"
