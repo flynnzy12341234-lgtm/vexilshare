@@ -83,7 +83,7 @@ function AdminPage() {
     if (!confirm(t("admin.confirmReset", { email: m.email }))) return;
     setOk("");
     try {
-      await resetPw({ data: { email: m.email } });
+      await resetPw({ data: { userId: m.id } });
       setOk(t("admin.resetSent", { email: m.email }));
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));

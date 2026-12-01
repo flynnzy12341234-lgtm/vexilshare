@@ -124,13 +124,16 @@ export const forceSignOut = createServerFn({ method: "POST" })
 
 export const resetMemberPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { email: string }) => {
-    if (typeof d?.email !== "string" || !d.email.includes("@")) throw new Error("Bad input");
+  .inputValidator((d: { userId: string }) => {
+    if (typeof d?.userId !== "string") throw new Error("Bad input");
     return d;
   })
   .handler(async ({ data, context }) => {
     const admin = await requireAdmin(context);
-    const { error } = await admin.auth.resetPasswordForEmail(data.email);
+    const { data: found, error: lookupError } = await admin.auth.admin.getUserById(data.userId);
+    const email = found?.user?.email;
+    if (lookupError || !email) throw new Error("Member not found");
+    const { error } = await admin.auth.resetPasswordForEmail(email);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
