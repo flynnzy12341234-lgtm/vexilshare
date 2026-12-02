@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, useUser, type Category } from "@/lib/auth";
 import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
+import { CodeBlock } from "@/components/CodeBlock";
 import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/snippet/$id")({
@@ -55,7 +56,7 @@ function SnippetPage() {
                 <button className="btn-ghost" onClick={async () => { await supabase.from("snippets").delete().eq("id", s.id); navigate({ to: "/" }); }}>{t("snippet.delete")}</button>
               )}
             </div>
-            <pre className="box mt-6 overflow-auto bg-muted p-5 font-mono text-sm">{s.code}</pre>
+            <CodeBlock code={s.code} language={s.language} className="box mt-6 overflow-auto bg-muted p-5 font-mono text-sm" />
           </div>
         )}
       </main>

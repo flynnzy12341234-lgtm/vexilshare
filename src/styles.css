@@ -99,6 +99,15 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  --code-plain: oklch(0.25 0.03 255);
+  --code-keyword: oklch(0.48 0.20 300);
+  --code-string: oklch(0.47 0.13 145);
+  --code-comment: oklch(0.53 0.03 255);
+  --code-function: oklch(0.46 0.16 255);
+  --code-number: oklch(0.50 0.17 35);
+  --code-property: oklch(0.45 0.13 210);
+  --code-operator: oklch(0.49 0.17 350);
+  --code-punctuation: oklch(0.48 0.03 255);
 }
 
 .dark {
@@ -135,6 +144,15 @@
   --sidebar-accent-foreground: oklch(0.98 0 0);
   --sidebar-border: oklch(0.97 0 0 / 30%);
   --sidebar-ring: oklch(0.85 0 0);
+  --code-plain: oklch(0.91 0.02 255);
+  --code-keyword: oklch(0.78 0.16 305);
+  --code-string: oklch(0.82 0.14 145);
+  --code-comment: oklch(0.69 0.03 255);
+  --code-function: oklch(0.80 0.12 230);
+  --code-number: oklch(0.80 0.14 65);
+  --code-property: oklch(0.82 0.11 195);
+  --code-operator: oklch(0.79 0.14 350);
+  --code-punctuation: oklch(0.75 0.02 255);
 }
 
 @layer base {
@@ -166,6 +184,45 @@
   .brand-mark { display: block; }
   /* The mark is a black glyph on transparency, so dark mode flips it to white. */
   .dark .brand-mark { filter: invert(1); }
+  .code-block { color: var(--code-plain); tab-size: 2; }
+  .code-block code { font: inherit; }
+  .code-block .token.comment,
+  .code-block .token.prolog,
+  .code-block .token.doctype,
+  .code-block .token.cdata { color: var(--code-comment); font-style: italic; }
+  .code-block .token.string,
+  .code-block .token.char,
+  .code-block .token.attr-value,
+  .code-block .token.template-string,
+  .code-block .token.regex,
+  .code-block .token.url,
+  .code-block .token.inserted { color: var(--code-string); }
+  .code-block .token.keyword,
+  .code-block .token.atrule,
+  .code-block .token.important,
+  .code-block .token.rule,
+  .code-block .token.tag,
+  .code-block .token.selector { color: var(--code-keyword); }
+  .code-block .token.function,
+  .code-block .token.function-definition,
+  .code-block .token.method,
+  .code-block .token.class-name,
+  .code-block .token.maybe-class-name { color: var(--code-function); }
+  .code-block .token.number,
+  .code-block .token.boolean,
+  .code-block .token.constant,
+  .code-block .token.symbol,
+  .code-block .token.unit { color: var(--code-number); }
+  .code-block .token.property,
+  .code-block .token.attr-name,
+  .code-block .token.variable,
+  .code-block .token.parameter,
+  .code-block .token.decorator,
+  .code-block .token.annotation { color: var(--code-property); }
+  .code-block .token.operator,
+  .code-block .token.entity { color: var(--code-operator); }
+  .code-block .token.punctuation { color: var(--code-punctuation); }
+  .code-block .token.deleted { color: var(--destructive); }
 }
 
 @keyframes rise-in {

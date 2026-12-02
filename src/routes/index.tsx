@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, DEFAULT_CATEGORY, type Category } from "@/lib/auth";
 import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
+import { CodeBlock } from "@/components/CodeBlock";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -76,7 +77,7 @@ function Index() {
                 <Link key={s.id} to="/snippet/$id" params={{ id: s.id }} className="box card-lift anim-card flex aspect-square flex-col overflow-hidden p-4 hover:-translate-y-1" style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}>
                   <span className="text-xs text-muted-foreground">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language}</span>
                   <h2 className="mt-1 font-semibold leading-tight">{s.title}</h2>
-                  <pre className="mt-3 flex-1 overflow-hidden rounded-md bg-muted p-2 font-mono text-[11px] leading-snug">{s.code.slice(0, 400)}</pre>
+                  <CodeBlock code={s.code.slice(0, 400)} language={s.language} className="mt-3 flex-1 overflow-hidden rounded-md bg-muted p-2 font-mono text-[11px] leading-snug" />
                   <span className="mt-2 text-xs text-muted-foreground">{t("home.by")} {s.author_name}</span>
                 </Link>
               ))}
