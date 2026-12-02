@@ -82,6 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "vexil" },
       { name: "description", content: "Create and share code." },
+      { name: "google-site-verification", content: "ufl8up6BhOQNxVX4cC51GI01xFVZ4VJktyt6tKsSeyE" },
       
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
