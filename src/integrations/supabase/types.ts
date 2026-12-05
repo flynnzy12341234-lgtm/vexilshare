@@ -104,6 +104,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      session_active: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
