@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type Context, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useUser } from "@/lib/auth";
 import { getLanguagePreference, saveLanguagePreference } from "@/lib/settings.functions";
@@ -10,7 +10,10 @@ type LangContextValue = {
   t: (key: MessageKey, vars?: Record<string, string>) => string;
 };
 
-const LangContext = createContext<LangContextValue | null>(null);
+// Kept on globalThis so a hot reload of this file reuses the same context and
+// the already-mounted provider still matches (otherwise pages blank after edits).
+const g = globalThis as { __vexilLangContext?: Context<LangContextValue | null> };
+const LangContext = (g.__vexilLangContext ??= createContext<LangContextValue | null>(null));
 
 function applyLang(lang: Lang) {
   document.documentElement.lang = lang;
