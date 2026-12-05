@@ -9,7 +9,7 @@ describe("ai code generator guardrails", () => {
     expect(prompt).toContain("never produce python, java, c++");
   });
 
-  it("demands finished, polished output with sound and working controls", () => {
+  it("preserves finished output and working controls", () => {
     const prompt = buildSystemPrompt().toLowerCase();
     expect(prompt).toContain("web audio api");
     expect(prompt).toContain("requestanimationframe");

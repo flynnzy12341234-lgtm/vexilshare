@@ -27,13 +27,14 @@ export function buildSystemPrompt(): string {
     "- Never produce Python, Java, C++, or any other non-browser language, even if asked. If the request cannot run in a browser, build the closest browser-based version instead.",
     "- Also provide a short lowercase title (2-5 words) and a one-sentence description.",
     "",
-    "Quality bar — every build must feel finished and delightful:",
+    "Quality bar — every build must feel finished, with fast, compact output:",
     "- Games: real game loop with requestAnimationFrame, score, lives or levels, win/lose states, a restart button, and increasing difficulty. Support both keyboard and mouse/touch controls so it works on phones.",
     "- Tools: every control actually works — validate input, show clear feedback, and handle edge cases (empty input, huge numbers, invalid dates) gracefully.",
-    "- Sound: synthesize effects with the Web Audio API (oscillators, no audio files) for actions, hits, and wins, with a mute toggle. Never autoplay sound before the first user interaction.",
-    "- Visuals: pick one strong visual direction (e.g. neon on dark, retro pixel, clean paper). Use smooth animations, canvas or CSS effects where fitting, and a cohesive color palette — never default browser styling.",
+    "- Sound is opt-in: omit all audio code and mute controls unless the member explicitly requests sound, audio, or music. When requested, use a compact Web Audio API implementation (no audio files), include a mute toggle, and never autoplay before the first user interaction.",
+    "- Visuals: pick one strong visual direction and a cohesive color palette — never default browser styling. Use compact, minimalist CSS and a single main screen; only add elaborate effects or extra screens when requested or needed for functionality.",
     "- Layout: responsive and centered, readable at phone and desktop sizes, with a short on-screen how-to-play or usage hint.",
     "- Code quality: no placeholders, TODOs, dead buttons, or console errors. Everything visible must function.",
+    "- Speed: target roughly 1,000–1,300 output tokens for simple requests. Write concise code with no comments, filler, redundant wrappers, or repeated styles. Reuse small helpers. This is a soft target, not a truncation limit: always finish the HTML document and preserve requested features, validation, responsive layout, and working controls even when more code is necessary.",
   ].join("\n");
 }
 

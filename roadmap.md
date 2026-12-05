@@ -11,3 +11,4 @@
 - [x] Verify the signed-in diamond → Bob → generated Share Code draft flow
 - [x] Owner-only admin page: member list, count, last logins, ban/unban
 - [x] Home page always opens on the games filter (visitors and members)
+- [x] Streamline Bob's generated code and styling, make sound opt-in, and preserve working browser apps without a hard output cap
