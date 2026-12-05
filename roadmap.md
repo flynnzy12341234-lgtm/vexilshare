@@ -12,3 +12,5 @@
 - [x] Owner-only admin page: member list, count, last logins, ban/unban
 - [x] Home page always opens on the games filter (visitors and members)
 - [x] Streamline Bob's generated code and styling, make sound opt-in, and preserve working browser apps without a hard output cap
+
+- [ ] Replace Google sign-in with unique saved member names and passwords (name/password only; immediate signup; no email recovery)

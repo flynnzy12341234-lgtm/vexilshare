@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name: string
+          id: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          username?: string
+        }
+        Relationships: []
+      }
       snippets: {
         Row: {
           author_name: string
@@ -104,6 +126,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      member_name_taken: { Args: { candidate: string }; Returns: boolean }
       session_active: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
