@@ -1,13 +1,13 @@
 import { useLang } from "@/lib/useLang";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { lovable } from "@/integrations/lovable/index";
+import { useState, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — vexil" },
-      { name: "description", content: "Sign in to vexil with Google to share your code." },
+      { name: "description", content: "Sign in to vexil with your member name and password." },
       { property: "og:title", content: "Sign in — vexil" },
       { property: "og:description", content: "Join vexil to share your code." },
       { property: "og:type", content: "website" },
@@ -17,33 +17,71 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+const NAME_RE = /^[a-zA-Z0-9_]{3,24}$/;
+const memberEmail = (name: string) => `${name.trim().toLowerCase()}@members.vexil.invalid`;
+
 function AuthPage() {
   const { t } = useLang();
   const navigate = useNavigate();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  async function google() {
+  async function submit(e: FormEvent) {
+    e.preventDefault();
     setMsg("");
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (r.error) return setMsg(String(r.error.message ?? r.error));
-    if (r.redirected) return;
-    navigate({ to: "/" });
+    const chosen = name.trim();
+    if (!NAME_RE.test(chosen)) return setMsg(t("auth.nameRules"));
+    if (password.length < 6) return setMsg(t("auth.passwordRules"));
+    setBusy(true);
+    try {
+      if (mode === "up") {
+        const { data: taken, error: checkErr } = await supabase.rpc("member_name_taken", { candidate: chosen });
+        if (checkErr) return setMsg(t("auth.failed"));
+        if (taken) return setMsg(t("auth.nameTaken"));
+        const { data, error } = await supabase.auth.signUp({
+          email: memberEmail(chosen),
+          password,
+          options: { data: { username: chosen, name: chosen } },
+        });
+        if (error?.code === "weak_password") return setMsg(t("auth.weakPassword"));
+        if (error) return setMsg(/registered|exists|already/i.test(error.message) ? t("auth.nameTaken") : t("auth.failed"));
+        if (!data.session) return setMsg(t("auth.failed"));
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: memberEmail(chosen), password });
+        if (error) return setMsg(t("auth.wrong"));
+      }
+      navigate({ to: "/" });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6">
       <Link to="/" className="logo mt-3 text-[4rem]">vexil</Link>
-      <div className="box mt-6 w-full max-w-sm space-y-3 p-6">
-        <button
-          type="button"
-          onClick={google}
-          className="flex w-full items-center justify-center gap-[10px] rounded-md border border-[#747775] bg-[#FFFFFF] px-3 py-2.5 text-sm font-medium text-[#1F1F1F]"
-        >
-          <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.730-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.950-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.380l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-          {t("auth.continueGoogle")}
+      <form onSubmit={submit} className="box mt-6 w-full max-w-sm space-y-3 p-6">
+        <label className="block text-sm">
+          {t("auth.name")}
+          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="username"
+            className="mt-1 w-full rounded-md border border-foreground bg-background px-3 py-2" />
+        </label>
+        <label className="block text-sm">
+          {t("auth.password")}
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+            autoComplete={mode === "up" ? "new-password" : "current-password"}
+            className="mt-1 w-full rounded-md border border-foreground bg-background px-3 py-2" />
+        </label>
+        <button type="submit" disabled={busy} className="btn-box w-full">
+          {mode === "up" ? t("auth.createAccount") : t("nav.signIn")}
         </button>
-        {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
-      </div>
+        {msg && <p role="alert" className="text-sm text-muted-foreground">{msg}</p>}
+        <button type="button" className="btn-ghost w-full text-sm" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(""); }}>
+          {mode === "in" ? t("auth.toSignUp") : t("auth.toSignIn")}
+        </button>
+      </form>
     </div>
   );
 }

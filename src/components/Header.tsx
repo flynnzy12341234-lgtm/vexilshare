@@ -35,6 +35,11 @@ function initialsOf(user: User) {
   return letters.toUpperCase() || "?";
 }
 
+function displayName(user: User) {
+  const n = (user.user_metadata as Record<string, unknown> | undefined)?.["username"];
+  return typeof n === "string" && n ? n : user.email ?? "";
+}
+
 function ProfileBadge({ user }: { user: User }) {
   const { t } = useLang();
   const [broken, setBroken] = useState(false);
@@ -45,7 +50,7 @@ function ProfileBadge({ user }: { user: User }) {
         {src && !broken ? (
           <img
             src={src}
-            alt={`${user.email} ${t("nav.profilePic")}`}
+            alt={`${displayName(user)} ${t("nav.profilePic")}`}
             referrerPolicy="no-referrer"
             onError={() => setBroken(true)}
             className="h-full w-full object-cover"
@@ -54,8 +59,8 @@ function ProfileBadge({ user }: { user: User }) {
           <span className="text-[11px] font-semibold text-foreground">{initialsOf(user)}</span>
         )}
       </span>
-      <span className="max-w-24 truncate text-[10px] leading-none text-muted-foreground" title={user.email ?? ""}>
-        {user.email}
+      <span className="max-w-24 truncate text-[10px] leading-none text-muted-foreground" title={displayName(user)}>
+        {displayName(user)}
       </span>
     </div>
   );
@@ -91,7 +96,7 @@ export function Header() {
               <ProfileBadge user={user} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
+              <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{displayName(user)}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={toggleTheme}>{dark ? t("nav.lightMode") : t("nav.darkMode")}</DropdownMenuItem>
               {admin && <DropdownMenuItem asChild><Link to="/admin">{t("nav.admin")}</Link></DropdownMenuItem>}
