@@ -113,7 +113,7 @@ function AdminPage() {
   }
   function exportCsv() {
     const rows = [["email", "joined", "last login", "via", "snippets", "banned"], ...members.map((m) => [m.email, m.createdAt, m.lastSignIn ?? "", m.provider, String(m.snippets), String(m.banned)])];
-    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = rows.map((r) => r.map((c) => `"${(/^[=+\-@\t\r]/.test(c) ? "'" + c : c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "vexil-members.csv";

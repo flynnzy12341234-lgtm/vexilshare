@@ -1,11 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type Ctx = { supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: boolean | null }> }; userId: string };
+type Ctx = {
+  supabase: {
+    rpc: ((fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: boolean | null }>) &
+      ((fn: "session_active") => PromiseLike<{ data: boolean | null }>);
+  };
+  userId: string;
+};
 
+// Admin power requires both the role and a session that hasn't been revoked.
 async function isAdmin(ctx: Ctx) {
-  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
-  return data === true;
+  const [{ data: role }, { data: live }] = await Promise.all([
+    ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" }),
+    ctx.supabase.rpc("session_active"),
+  ]);
+  return role === true && live === true;
 }
 
 export const getIsAdmin = createServerFn({ method: "POST" })
