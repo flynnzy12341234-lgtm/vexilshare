@@ -6,6 +6,8 @@ import { CATEGORIES, DEFAULT_CATEGORY, type Category } from "@/lib/auth";
 import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { CodeBlock } from "@/components/CodeBlock";
+import { Button } from "@/components/ui/button";
+import { Play } from "lucide-react";
 import rings from "@/assets/vexil_rings.png.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -49,11 +51,10 @@ function Index() {
   }, [q, cat]);
 
   return (
-    <div className="min-h-screen">
+    <div className="home-page min-h-screen">
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
         <div className="hero-wrap mt-6 py-6">
-        <div className="hero-glow" aria-hidden />
         <img src={rings.url} alt="" aria-hidden className="hero-rings" width={1184} height={846} />
         <h1 className="logo text-center" aria-label="vexil">
           {"vexil".split("").map((ch, i) => (
@@ -63,24 +64,24 @@ function Index() {
           ))}
         </h1>
         </div>
-        <p className="anim-rise mt-1 text-center text-[11px] uppercase tracking-[0.42em] text-muted-foreground sm:text-sm" style={{ animationDelay: "420ms" }}>{t("home.slogan")}</p>
+        <p className="anim-rise mt-1 text-center text-xs uppercase text-muted-foreground sm:text-sm" style={{ animationDelay: "420ms" }}>{t("home.slogan")}</p>
         <label className="box search-neon anim-rise mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5" style={{ animationDelay: "500ms" }}>
           <span className="shrink-0 whitespace-nowrap">{t("home.searchCode")}</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label={t("home.searchCode")} />
         </label>
-        <div className="mt-8 grid grid-cols-3 gap-6 sm:gap-16">
+        <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-5">
           {CATEGORIES.map((c, i) => (
-            <button key={c} onClick={() => pickCategory(c)} className={`box anim-rise py-4 transition ${cat === c ? "box-active" : "hover:-translate-y-0.5"}`} style={{ animationDelay: `${580 + i * 90}ms` }}>
+            <Button variant="outline" key={c} onClick={() => pickCategory(c)} aria-pressed={cat === c} className={`box anim-rise h-12 transition ${cat === c ? "box-active" : "hover:-translate-y-0.5"}`} style={{ animationDelay: `${580 + i * 90}ms` }}>
               {t(`cat.${c}` as MessageKey)}
-            </button>
+            </Button>
           ))}
         </div>
-        <div key={cat ?? "all"} className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-16">
+        <div key={cat ?? "all"} className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
           {loading
             ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="box anim-rise aspect-square animate-pulse" style={{ animationDelay: `${i * 60}ms` }} />)
             : items.map((s, i) => (
                 <Link key={s.id} to="/snippet/$id" params={{ id: s.id }} className="box card-lift anim-card flex aspect-square flex-col overflow-hidden p-4 hover:-translate-y-1" style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}>
-                  <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground"><span className="min-w-0 truncate">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language}</span>{["html","javascript","css"].includes(s.language.toLowerCase()) && <span className="play-pill shrink-0">▶ PLAY</span>}</span>
+                  <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground"><span className="min-w-0 truncate">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language}</span>{["html","javascript","css"].includes(s.language.toLowerCase()) && <span className="play-pill inline-flex shrink-0 items-center gap-1"><Play aria-hidden="true" className="size-3 fill-current" />PLAY</span>}</span>
                   <h2 className="mt-1 font-semibold leading-tight">{s.title}</h2>
                   <CodeBlock code={s.code.slice(0, 400)} language={s.language} className="mt-3 flex-1 overflow-hidden rounded-md bg-muted p-2 font-mono text-[11px] leading-snug" />
                   <span className="mt-2 text-xs text-muted-foreground">{t("home.by")} {s.author_name}</span>

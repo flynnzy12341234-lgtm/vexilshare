@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Clean up light mode and replace the emoji play badge with a vector icon while keeping dark-mode green accents
+
 - [x] Rename "codex" to "vexil" everywhere
 - [x] Dark mode syncs across devices when signed in; signed-out visitors keep their locally saved preference
 - [x] Improve dark mode colors for code cards, buttons, and hover states

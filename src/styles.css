@@ -63,13 +63,15 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --shadow-lift: var(--lift-shadow);
   --color-neon: var(--neon);
+  --color-neon-foreground: var(--neon-foreground);
 }
 
 :root {
   --radius: 0.75rem;
   --lift-shadow: 0 14px 30px -18px oklch(0 0 0 / 40%);
-  --neon: oklch(0.62 0.19 145);
-  --neon-glow: oklch(0.62 0.19 145 / 35%);
+  --neon: oklch(0.22 0 0);
+  --neon-foreground: oklch(1 0 0);
+  --neon-glow: oklch(0.22 0 0 / 10%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.12 0 0);
   --card: oklch(1 0 0);
@@ -116,6 +118,7 @@
 .dark {
   --lift-shadow: 0 14px 30px -18px oklch(0 0 0 / 75%);
   --neon: oklch(0.86 0.22 145);
+  --neon-foreground: oklch(0.13 0 0);
   --neon-glow: oklch(0.86 0.22 145 / 40%);
   --background: oklch(0 0 0);
   --foreground: oklch(0.97 0 0);
@@ -172,7 +175,7 @@
 }
 
 @layer components {
-  .logo { font-family: var(--font-display); font-weight: 900; font-size: clamp(4rem, 14vw, 9rem); line-height: 1; letter-spacing: -0.05em; color: var(--foreground); display: block; }
+  .logo { font-family: var(--font-display); font-weight: 900; font-size: 5rem; line-height: 1; letter-spacing: 0; color: var(--foreground); display: block; }
   .box { border: 1.5px solid var(--foreground); border-radius: var(--radius); background: var(--card); transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
   .box-active { background: var(--foreground); color: var(--background); }
   a.box:hover { background: var(--accent); border-color: var(--foreground); }
@@ -232,16 +235,24 @@
 
 @layer components {
   .hero-wrap { position: relative; isolation: isolate; }
-  .hero-rings { position: absolute; left: 50%; top: 50%; width: min(620px, 120%); transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55; animation: rings-spin 60s linear infinite; }
-  .dark .hero-rings { opacity: .85; filter: drop-shadow(0 0 24px var(--neon-glow)); }
-  .hero-glow { position: absolute; inset: -20% 10%; z-index: -2; pointer-events: none; background: radial-gradient(closest-side, var(--neon-glow), transparent); opacity: 0; }
-  .dark .hero-glow { opacity: 1; }
-  .dark body { background-image: radial-gradient(oklch(1 0 0 / 6%) 1px, transparent 1px); background-size: 22px 22px; }
-  .box-active { background: var(--neon) !important; border-color: var(--neon) !important; color: oklch(0.13 0 0) !important; box-shadow: 0 0 22px var(--neon-glow); font-weight: 600; }
+  .hero-rings { display: none; position: absolute; left: 50%; top: 50%; width: min(540px, 100%); transform: translate(-50%, -50%); z-index: -1; pointer-events: none; animation: rings-spin 90s linear infinite; }
+  .dark .hero-rings { display: block; opacity: .65; filter: drop-shadow(0 0 12px var(--neon-glow)); }
+  .home-page .hero-wrap { margin-top: 2rem; padding-block: 2.5rem; }
+  .home-page .box { border-radius: 8px; border-color: var(--border); border-width: 1px; }
+  .home-page .search-neon { border-color: var(--input); background: var(--background); }
+  .home-page a.card-lift { box-shadow: var(--lift-shadow); }
+  .home-page a.card-lift h2 { font-size: 1rem; }
+  .box-active { background: var(--neon) !important; border-color: var(--neon) !important; color: var(--neon-foreground) !important; font-weight: 600; }
+  .dark .box-active { box-shadow: 0 0 16px var(--neon-glow); }
   .search-neon:focus-within { border-color: var(--neon); box-shadow: 0 0 0 3px var(--neon-glow); }
   a.card-lift:hover { border-color: var(--neon); box-shadow: 0 10px 30px -10px var(--neon-glow); }
-  .play-pill { background: var(--neon); color: oklch(0.13 0 0); border-radius: 999px; padding: .1rem .55rem; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+  .play-pill { background: var(--secondary); color: var(--secondary-foreground); border-radius: 4px; padding: .2rem .4rem; font-size: 10px; font-weight: 600; letter-spacing: 0; }
+  .dark .play-pill { background: var(--neon); color: var(--neon-foreground); }
   .bob-gem { color: var(--neon); filter: drop-shadow(0 0 6px var(--neon-glow)); }
+}
+
+@media (min-width: 640px) {
+  .logo { font-size: 8rem; }
 }
 
 @keyframes rings-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
