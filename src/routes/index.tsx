@@ -6,6 +6,7 @@ import { CATEGORIES, DEFAULT_CATEGORY, type Category } from "@/lib/auth";
 import type { MessageKey } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { CodeBlock } from "@/components/CodeBlock";
+import rings from "@/assets/vexil_rings.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -51,15 +52,19 @@ function Index() {
     <div className="min-h-screen">
       <Header />
       <main className="mx-auto max-w-5xl px-6 pb-20">
-        <h1 className="logo mt-6 text-center" aria-label="vexil">
+        <div className="hero-wrap mt-6 py-6">
+        <div className="hero-glow" aria-hidden />
+        <img src={rings.url} alt="" aria-hidden className="hero-rings" width={1184} height={846} />
+        <h1 className="logo text-center" aria-label="vexil">
           {"vexil".split("").map((ch, i) => (
             <span key={i} aria-hidden className="anim-letter inline-block" style={{ animationDelay: `${i * 70}ms` }}>
               {ch}
             </span>
           ))}
         </h1>
+        </div>
         <p className="anim-rise mt-1 text-center text-[11px] uppercase tracking-[0.42em] text-muted-foreground sm:text-sm" style={{ animationDelay: "420ms" }}>{t("home.slogan")}</p>
-        <label className="box anim-rise mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5" style={{ animationDelay: "500ms" }}>
+        <label className="box search-neon anim-rise mx-auto mt-6 flex max-w-2xl items-center gap-2 px-4 py-2.5" style={{ animationDelay: "500ms" }}>
           <span className="shrink-0 whitespace-nowrap">{t("home.searchCode")}</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" aria-label={t("home.searchCode")} />
         </label>
@@ -75,7 +80,7 @@ function Index() {
             ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="box anim-rise aspect-square animate-pulse" style={{ animationDelay: `${i * 60}ms` }} />)
             : items.map((s, i) => (
                 <Link key={s.id} to="/snippet/$id" params={{ id: s.id }} className="box card-lift anim-card flex aspect-square flex-col overflow-hidden p-4 hover:-translate-y-1" style={{ animationDelay: `${Math.min(i, 11) * 45}ms` }}>
-                  <span className="text-xs text-muted-foreground">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language}</span>
+                  <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground"><span className="min-w-0 truncate">{CATEGORIES.includes(s.category as Category) ? t(`cat.${s.category}` as MessageKey) : s.category} · {s.language}</span>{["html","javascript","css"].includes(s.language.toLowerCase()) && <span className="play-pill shrink-0">▶ PLAY</span>}</span>
                   <h2 className="mt-1 font-semibold leading-tight">{s.title}</h2>
                   <CodeBlock code={s.code.slice(0, 400)} language={s.language} className="mt-3 flex-1 overflow-hidden rounded-md bg-muted p-2 font-mono text-[11px] leading-snug" />
                   <span className="mt-2 text-xs text-muted-foreground">{t("home.by")} {s.author_name}</span>

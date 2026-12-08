@@ -62,11 +62,14 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --shadow-lift: var(--lift-shadow);
+  --color-neon: var(--neon);
 }
 
 :root {
   --radius: 0.75rem;
   --lift-shadow: 0 14px 30px -18px oklch(0 0 0 / 40%);
+  --neon: oklch(0.62 0.19 145);
+  --neon-glow: oklch(0.62 0.19 145 / 35%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.12 0 0);
   --card: oklch(1 0 0);
@@ -112,7 +115,9 @@
 
 .dark {
   --lift-shadow: 0 14px 30px -18px oklch(0 0 0 / 75%);
-  --background: oklch(0.13 0 0);
+  --neon: oklch(0.86 0.22 145);
+  --neon-glow: oklch(0.86 0.22 145 / 40%);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.97 0 0);
   --card: oklch(0.21 0 0);
   --card-foreground: oklch(0.97 0 0);
@@ -225,6 +230,22 @@
   .code-block .token.deleted { color: var(--destructive); }
 }
 
+@layer components {
+  .hero-wrap { position: relative; isolation: isolate; }
+  .hero-rings { position: absolute; left: 50%; top: 50%; width: min(620px, 120%); transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .55; animation: rings-spin 60s linear infinite; }
+  .dark .hero-rings { opacity: .85; filter: drop-shadow(0 0 24px var(--neon-glow)); }
+  .hero-glow { position: absolute; inset: -20% 10%; z-index: -2; pointer-events: none; background: radial-gradient(closest-side, var(--neon-glow), transparent); opacity: 0; }
+  .dark .hero-glow { opacity: 1; }
+  .dark body { background-image: radial-gradient(oklch(1 0 0 / 6%) 1px, transparent 1px); background-size: 22px 22px; }
+  .box-active { background: var(--neon) !important; border-color: var(--neon) !important; color: oklch(0.13 0 0) !important; box-shadow: 0 0 22px var(--neon-glow); font-weight: 600; }
+  .search-neon:focus-within { border-color: var(--neon); box-shadow: 0 0 0 3px var(--neon-glow); }
+  a.card-lift:hover { border-color: var(--neon); box-shadow: 0 10px 30px -10px var(--neon-glow); }
+  .play-pill { background: var(--neon); color: oklch(0.13 0 0); border-radius: 999px; padding: .1rem .55rem; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+  .bob-gem { color: var(--neon); filter: drop-shadow(0 0 6px var(--neon-glow)); }
+}
+
+@keyframes rings-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -247,5 +268,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-rise, .anim-letter, .anim-card { animation: none; }
+  .anim-rise, .anim-letter, .anim-card, .hero-rings { animation: none; }
 }

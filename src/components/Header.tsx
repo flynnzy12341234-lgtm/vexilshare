@@ -89,7 +89,7 @@ export function Header() {
           {langSwitch}
           <Link to="/new" className="btn-box">{t("nav.shareCode")}</Link>
           <Button asChild variant="ghost" size="icon" className="rounded-full text-foreground">
-            <Link to="/bob" aria-label={t("nav.openBob")} title="Bob"><Diamond aria-hidden="true" /></Link>
+            <Link to="/bob" aria-label={t("nav.openBob")} title="Bob"><Diamond aria-hidden="true" className="bob-gem" /></Link>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger className="rounded-full outline-none" aria-label={t("nav.accountMenu")}>
