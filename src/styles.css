@@ -237,6 +237,7 @@
   .hero-wrap { position: relative; isolation: isolate; }
   .hero-rings { display: none; position: absolute; left: 50%; top: 50%; width: min(540px, 100%); transform: translate(-50%, -50%); z-index: -1; pointer-events: none; animation: rings-spin 90s linear infinite; }
   .dark .hero-rings { display: block; opacity: .65; filter: drop-shadow(0 0 12px var(--neon-glow)); }
+  .dark .logo { color: var(--neon); text-shadow: 0 0 24px var(--neon-glow); }
   .home-page .hero-wrap { margin-top: 2rem; padding-block: 2.5rem; }
   .home-page .box { border-radius: 8px; border-color: var(--border); border-width: 1px; }
   .home-page .search-neon { border-color: var(--input); background: var(--background); }
