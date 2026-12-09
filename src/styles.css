@@ -72,6 +72,7 @@
   --neon: oklch(0.22 0 0);
   --neon-foreground: oklch(1 0 0);
   --neon-glow: oklch(0.22 0 0 / 10%);
+  --spiral-glow: oklch(0.62 0.2 255 / 28%);
   --background: oklch(1 0 0);
   --foreground: oklch(0.12 0 0);
   --card: oklch(1 0 0);
@@ -235,7 +236,7 @@
 
 @layer components {
   .hero-wrap { position: relative; isolation: isolate; }
-  .hero-rings { display: none; position: absolute; left: 50%; top: 50%; width: min(540px, 100%); transform: translate(-50%, -50%); z-index: -1; pointer-events: none; animation: rings-spin 90s linear infinite; }
+  .hero-rings { display: block; position: absolute; left: 50%; top: 50%; width: min(540px, 100%); transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .5; filter: hue-rotate(105deg) drop-shadow(0 0 10px var(--spiral-glow)); animation: rings-spin 90s linear infinite; }
   .dark .hero-rings { display: block; opacity: .65; filter: drop-shadow(0 0 12px var(--neon-glow)); }
   .dark .logo { color: var(--neon); text-shadow: 0 0 24px var(--neon-glow); }
   .home-page .hero-wrap { margin-top: 2rem; padding-block: 2.5rem; }
